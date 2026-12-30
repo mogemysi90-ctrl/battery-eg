@@ -451,8 +451,9 @@ details summary:hover{background:#f1f4f9}
   .hero-code{margin-top:0}
   .hero-code span{font-size:1.08rem;font-weight:700;padding:3px 10px;letter-spacing:.4px}
   .hero-ah{margin-top:6px}
-  .hero-ah b{font-size:1rem}
-  .hero-ah span{font-size:.64rem}
+  /* v22: الأمبير هو أهم رقم في الكارت — كان ١٦px مش مقروء من بعيد */
+  .hero-ah b{font-size:1.62rem;line-height:1.1;letter-spacing:-.6px}
+  .hero-ah span{font-size:.72rem;margin-top:2px}
   .range-line{margin:6px 0 0;font-size:.72rem;color:var(--ink-3);line-height:1.6}
   .gen-pick{margin-top:4px;font-size:.72rem;font-weight:700;color:#3730a3;background:#e0e7ff;display:inline-block;border-radius:6px;padding:2px 8px}
   .fuel-tag{display:inline-block;font-size:.76rem;font-weight:700;padding:2px 9px;border-radius:8px;margin-inline-start:5px;vertical-align:middle;white-space:nowrap}
@@ -520,6 +521,19 @@ details summary:hover{background:#f1f4f9}
     .src-line a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;margin-inline-start:-6px;flex:1 1 auto}
     .src-line .src-plain{display:inline-flex;align-items:center;min-height:44px}
   }
+
+/* ===================== v22: سطر الضجيج ===================== */
+.noise-note{
+  margin:14px 0 4px;padding:8px 12px;border:1px dashed #c6d5e4;border-radius:12px;background:#f5f9fd;
+  color:var(--ink-2);font-size:.84rem;line-height:1.5
+}
+.noise-note[hidden]{display:none}
+.noise-btn{
+  display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
+  min-height:44px;padding:0 14px;margin-inline-start:8px;border:1px solid #c6d5e4;border-radius:999px;background:#fff;
+  color:var(--brand);font:inherit;font-size:.84rem;font-weight:700;cursor:pointer
+}
+.noise-btn[hidden]{display:none}
 
 /* ===================== v20: إصلاحات الموبايل ===================== */
 
@@ -700,6 +714,8 @@ details summary:hover{background:#f1f4f9}
 
   <p class="print-head" id="printHead" hidden></p>
   <div class="print-table" id="printTable" hidden></div>
+
+  <p class="noise-note" id="noiseNote" hidden><span id="noiseTxt"></span><button class="noise-btn" id="noiseBtn" type="button" hidden>اعرضهم</button></p>
 
   <section class="grid" id="grid" aria-label="نتائج">
     <div class="boot" id="boot" role="status">
@@ -1292,6 +1308,10 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1683,"codes":{"3
   var lastRows = [], shownN = 0, confN = 0, lastYears = [], hasTerm = false;
   var moreWrap = document.getElementById("moreWrap");
   var moreBtn = document.getElementById("moreBtn");
+  var noiseNote = document.getElementById("noiseNote");
+  var noiseTxt = document.getElementById("noiseTxt");
+  var noiseBtn = document.getElementById("noiseBtn");
+  var noiseOpen = false, noiseSig = "", hiddenNoise = 0;
 
   function updateCount() {
     if (!lastRows.length) {
@@ -1305,7 +1325,7 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1683,"codes":{"3
     var segs = [];
     ["confirmed", "eg", "gulf", "guide", "ask"].forEach(function (t) { if (byT[t]) segs.push(ar(byT[t]) + " " + TNAME[t]); });
     var tierTxt = segs.join(" · ");
-    countLine.textContent = (lastAmp != null ? "فلتر سعة " + ar(lastAmp) + " أمبير — " : "") + "بنعرض " + ar(shownN) + " من " + ar(lastRows.length) + " موديل — " + tierTxt +
+    countLine.textContent = (lastAmp != null ? "فلتر سعة " + ar(lastAmp) + " أمبير — " : "") + "بنعرض " + ar(shownN) + " من " + ar(lastRows.length + hiddenNoise) + " موديل — " + tierTxt +
       (activeMake !== "الكل" ? " · " + activeMake : "") +
       (typeFilter !== "all" ? " · النوع: " + typeFilter : "") +
       (lastYears.length ? " · سنة " + ar(lastYears.join("، ")) : "") +
@@ -1609,6 +1629,9 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1683,"codes":{"3
       "لعربيتي":1,"لعربيتى":1,"لعربية":1,"لعربيه":1,"للعربية":1,"للعربيه":1,"لبطارية":1,"لبطاريه":1,
       "باربطارية":1,"بطاريتها":1,"بطاريتي":1,"عربياتي":1,"عربياتى":1,
       "أمبير":1,"امبير":1,"أمبير.":1,"امبير.":1,"أمپير":1,"ampere":1,"amp":1,"ah":1};
+    // v22: كلمات زيادة بتتكتب مع اسم العربية ومش جزء من الاسم — تتشال والبحث يكمل بالباقي
+    ["الجديد","الجديده","جديد","جديده","القديم","القديمه","قديم","قديمه",
+     "الشكل","شكل","موديل","موديلات","سنه","السنه","بطاريه","بطاريات","عربيه","عربيات"].forEach(function (w) { STOPW[w] = 1; });
     var hadWords = words.length;
     words = words.filter(function (w) { return !STOPW[w]; });
     if (hadWords && !words.length && !years.length) {
@@ -1889,19 +1912,36 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1683,"codes":{"3
       for (var q = 0; q < engToks.length; q++) if (nm.indexOf(engToks[q]) !== -1) n++;
       return n;
     };
-    var qName = words.join(" ").toLowerCase();
-    var nameRank = function (m) {
+    var qName = words.join(" ");
+    // v22: مستوى التطابق على اسم الموديل/الماركة:
+    // ٣ = الاسم نفسه، ٢ = الاسم بيبدأ بالكلمة أو الكلمة كلمة كاملة جواه، ١ = الكلمة جوه الاسم، ٠ = مطابقة من بره الاسم
+    var nameParts = function (m) {
+      var arr = [norm(m.model || ""), norm(m.model_en || "")];
+      (m.nameAliases || []).forEach(function (a) { if (a) arr.push(norm(a)); });
+      (m.aliases || []).forEach(function (a) { if (a && /[A-Za-z\u0600-\u06FF]/.test(String(a))) arr.push(norm(a)); });
+      return arr.filter(function (x) { return x && x !== "-"; });
+    };
+    var matchLevel = function (m) {
       if (!qName) return 0;
-      var me = String(m.model_en || "").toLowerCase(), mm = String(m.model || "").toLowerCase();
-      if (me === qName || mm === qName) return 3;
-      if (me.indexOf(qName) === 0 || mm.indexOf(qName) === 0) return 2;
-      if ((" " + me + " ").indexOf(" " + qName + " ") !== -1) return 2;
-      if (me.indexOf(qName) !== -1 || mm.indexOf(qName) !== -1) return 1;
+      var arr = nameParts(m);
+      var mk = norm((m.make || "") + " " + (m.make_en || ""));
+      var full = (mk + " " + arr.join(" ")).trim();
+      if (full === qName) return 3;
+      for (var i = 0; i < arr.length; i++) { if (arr[i] === qName) return 3; }
+      for (var j = 0; j < arr.length; j++) {
+        // «بيبدأ بالكلمة» لازم تكون الكلمة نفسها: «كورولا كروس» أيوه، «تيجوان» لأ
+        if (arr[j].indexOf(qName) === 0 && (arr[j].length === qName.length || !/[a-z0-9\u0600-\u06FF]/.test(arr[j].charAt(qName.length)))) return 2;
+        if ((" " + arr[j] + " ").indexOf(" " + qName + " ") !== -1) return 2;
+      }
+      if ((" " + full + " ").indexOf(" " + qName + " ") !== -1) return 2;
+      for (var k = 0; k < arr.length; k++) { if (arr[k].indexOf(qName) !== -1) return 1; }
       return 0;
     };
+    rows.forEach(function (m) { m._lv = matchLevel(m); });
     rows.sort(function (x, y) {
       if (fuzzyUsed && (x._fz == null ? 99 : x._fz) !== (y._fz == null ? 99 : y._fz)) return (x._fz == null ? 99 : x._fz) - (y._fz == null ? 99 : y._fz);
       if (fuzzyUsed && (x._fzw || 0) !== (y._fzw || 0)) return (y._fzw || 0) - (x._fzw || 0);
+      if ((x._lv || 0) !== (y._lv || 0)) return (y._lv || 0) - (x._lv || 0);
       if (qCodes.length) {
         var xc = String(x.code || "").toUpperCase(), yc = String(y.code || "").toUpperCase();
         var xm = qCodes.indexOf(xc) !== -1, ym = qCodes.indexOf(yc) !== -1;
@@ -1916,15 +1956,15 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1683,"codes":{"3
       if (xs !== ys) return ys - xs;
       var ex2 = engRank(x), ey2 = engRank(y);
       if (ex2 !== ey2) return ey2 - ex2;
-      var nx = nameRank(x), ny = nameRank(y);
-      if (nx !== ny) return ny - nx;
+      // v22: الأحدث الأول — آخر سنة في الموديل هي المفتاح. الـ«مؤكد» شارة على الكارت مش أساس الترتيب،
+      // بس بيفصل لما آخر سنة تبقى واحدة (وكذلك سنة البداية الأحدث).
+      var _yx = yearOf(x), _yy = yearOf(y);
+      var _xe = _yx ? _yx[1] : -1, _ye = _yy ? _yy[1] : -1;
+      if (_xe !== _ye) return _ye - _xe;
+      var _xs = _yx ? _yx[0] : -1, _ys = _yy ? _yy[0] : -1;
+      if (_xs !== _ys) return _ys - _xs;
       var rx = TRANK[x.tier] == null ? 2 : TRANK[x.tier], ry = TRANK[y.tier] == null ? 2 : TRANK[y.tier];
       if (rx !== ry) return rx - ry;
-      if ((x.model_en || "") === (y.model_en || "") && x.model_en) {
-        var _ax = (String(x.years || "").match(/(19|20)[0-9]{2}/) || [""])[0];
-        var _ay = (String(y.years || "").match(/(19|20)[0-9]{2}/) || [""])[0];
-        if (_ax && _ay && _ax !== _ay) return (+_ax) - (+_ay);
-      }
       return 0;
     });
     if (fuzzyUsed && rows.length > 15) {
@@ -1933,6 +1973,26 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1683,"codes":{"3
         rows = rows.filter(function (m) { return m.make === mkKeep; });
       } else {
         rows = rows.slice(0, 15);
+      }
+    }
+    // v22: تطابق الاسم الأول وبعده الضجيج. ولو الضجيج كتير ما يتلخبطش مع النتايج، يتفصل بسطر واحد.
+    var strongRows = [], noiseRows = [];
+    rows.forEach(function (m) { ((m._lv || 0) >= 2 ? strongRows : noiseRows).push(m); });
+    var hasQ = !!(qName || makeFilter);
+    var _sig = qName + "|" + activeMake + "|" + typeFilter + "|" + catFilter + "|" + tierOnly + "|" + years.join(",") + "|" + (ampN == null ? "" : ampN);
+    if (_sig !== noiseSig) { noiseSig = _sig; noiseOpen = false; }
+    var collapseNoise = hasQ && strongRows.length > 0 && noiseRows.length >= 5 && noiseRows.length > strongRows.length && !noiseOpen;
+    rows = collapseNoise ? strongRows : strongRows.concat(noiseRows);
+    hiddenNoise = collapseNoise ? noiseRows.length : 0;
+    if (noiseNote) {
+      if (hasQ && strongRows.length > 0 && noiseRows.length > 0 && (collapseNoise || noiseOpen)) {
+        noiseTxt.textContent = collapseNoise
+          ? "في " + ar(noiseRows.length) + " نتيجة تانية فيها الكلمة"
+          : "الـ" + ar(noiseRows.length) + " نتيجة التانية اللي فيها الكلمة معروضة تحت.";
+        noiseBtn.hidden = !collapseNoise;
+        noiseNote.hidden = false;
+      } else {
+        noiseNote.hidden = true;
       }
     }
     lastRows = rows;
@@ -1968,6 +2028,7 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1683,"codes":{"3
   }
 
   if (moreBtn) moreBtn.addEventListener("click", function () { appendChunk(PAGE_STEP); });
+  if (noiseBtn) noiseBtn.addEventListener("click", function () { noiseOpen = true; render(); });
 
   q.addEventListener("input", render);
   q.addEventListener("keydown", function (e) {
