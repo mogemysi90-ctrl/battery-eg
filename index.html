@@ -647,6 +647,48 @@ details summary:hover{background:#f1f4f9}
 .masthead .wrap{padding-top:env(safe-area-inset-top,0px)}
 body{padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important;animation-duration:.01ms !important}}
+/* v39: زر «صور العربية» + لوحة القراءة */
+.cam-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;height:46px;
+  font:inherit;font-size:.95rem;font-weight:600;color:var(--brand);background:var(--brand-soft);
+  border:1px solid #cfe0ef;border-radius:var(--radius-sm);cursor:pointer;-webkit-appearance:none}
+.cam-btn:active{background:#dceaf7}
+.cam-btn svg{width:20px;height:20px;flex:none}
+.cam-btn[disabled]{opacity:.55}
+.ocr-panel{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);
+  border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(16,28,43,.16);
+  border-radius:16px 16px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));
+  max-height:78vh;overflow:auto;animation:ocrUp .18s ease-out}
+@keyframes ocrUp{from{transform:translateY(14px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.ocr-panel{animation:none}}
+.ocr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.ocr-head strong{font-size:.95rem;color:var(--ink)}
+.ocr-x{border:0;background:transparent;font-size:1.1rem;line-height:1;color:var(--ink-3);cursor:pointer;padding:6px}
+.ocr-body{display:flex;gap:10px;align-items:flex-start}
+.ocr-shot{width:84px;height:84px;flex:none;border-radius:10px;object-fit:cover;background:var(--line-2);border:1px solid var(--line)}
+.ocr-side{flex:1;min-width:0}
+.ocr-bar{height:6px;border-radius:99px;background:var(--line-2);overflow:hidden;margin:2px 0 8px}
+.ocr-bar i{display:block;height:100%;width:0;background:var(--brand-2);transition:width .2s}
+.ocr-status{margin:0;font-size:.86rem;line-height:1.5;color:var(--ink-2)}
+.ocr-read{margin:6px 0 0;font-size:.9rem;color:var(--ink);word-break:break-word}
+.ocr-read b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.02em}
+.ocr-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ocr-chip{font:inherit;font-size:.85rem;font-weight:600;color:var(--brand);background:#fff;
+  border:1px solid #cfe0ef;border-radius:99px;padding:7px 14px;cursor:pointer}
+.ocr-chip:active{background:var(--brand-soft)}
+.ocr-manual{margin-top:10px}
+.ocr-manual label{display:block;font-size:.78rem;color:var(--ink-3);margin-bottom:6px}
+.ocr-row{display:flex;gap:8px}
+.ocr-row input{flex:1;min-width:0;height:42px;font:inherit;font-size:.95rem;color:var(--ink);
+  background:#fbfcfd;border:1px solid var(--line);border-radius:10px;padding:0 12px;outline:none}
+.ocr-row input:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(27,86,127,.12)}
+.ocr-go{height:42px;padding:0 16px;font:inherit;font-size:.9rem;font-weight:600;color:#fff;
+  background:var(--brand-2);border:0;border-radius:10px;cursor:pointer}
+.ocr-toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:70;
+  background:#0e2740;color:#fff;border-radius:12px;padding:10px 14px;font-size:.88rem;line-height:1.5;
+  box-shadow:0 6px 24px rgba(16,28,43,.28);display:flex;gap:10px;align-items:center;justify-content:space-between}
+.ocr-toast b{font-family:ui-monospace,Menlo,monospace}
+.ocr-toast button{font:inherit;font-size:.82rem;color:#ffd166;background:transparent;border:0;cursor:pointer;padding:4px}
+.ocr-toast[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -689,6 +731,13 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
         <span class="filter-count" id="filterCount" aria-label="عدد الفلاتر النشطة" hidden></span>فلترة
       </button>
     </div>
+    <button id="camBtn" class="cam-btn" type="button" aria-describedby="camHint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.2-1.8h6.2L15.8 6h2.7A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><circle cx="12" cy="12.4" r="3.4"/></svg>
+      <span>صور العربية</span>
+    </button>
+    <p id="camHint" class="panel-hint" style="margin:6px 0 0">قرّب الكاميرا من الاسم اللي على ضهر العربية (زي ELANTRA أو SUNNY) — الموقع يقراه ويفتح الكارت.</p>
+    <input id="camFile" type="file" accept="image/*" capture="environment" hidden>
+
 
     <div class="filters" id="filtersBox">
       <div class="filter">
@@ -2545,6 +2594,432 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1684,"codes":{"3
     });
   }
 })();
+</script>
+
+<div class="ocr-panel" id="ocrPanel" hidden role="dialog" aria-modal="false" aria-labelledby="ocrTitle">
+  <div class="ocr-head">
+    <strong id="ocrTitle">بقرأ الصورة…</strong>
+    <button class="ocr-x" id="ocrClose" type="button" aria-label="قفل">✕</button>
+  </div>
+  <div class="ocr-body">
+    <img class="ocr-shot" id="ocrPreview" alt="الصورة اللي صورتها">
+    <div class="ocr-side">
+      <div class="ocr-bar"><i id="ocrBar"></i></div>
+      <p class="ocr-status" id="ocrStatus">بنزّل محرك القراءة…</p>
+      <p class="ocr-read" id="ocrRead" hidden></p>
+      <div class="ocr-chips" id="ocrChips" hidden></div>
+      <div class="ocr-manual" id="ocrManual" hidden>
+        <label for="ocrText">اللي قرأته — عدّله لو غلط</label>
+        <div class="ocr-row">
+          <input id="ocrText" type="text" dir="ltr" inputmode="latin" autocomplete="off" spellcheck="false">
+          <button class="ocr-go" id="ocrGo" type="button">دوّر</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* v39: «صور العربية» — يقرا الاسم المكتوب على ضهر العربية ويفتح كارت البطارية.
+   كل الحساب في المتصفح: مفيش سيرفر، مفيش مفتاح، مفيش فلوس على الصورة. */
+(function () {
+  var btn = document.getElementById('camBtn');
+  var input = document.getElementById('camFile');
+  var panel = document.getElementById('ocrPanel');
+  if (!btn || !input || !panel) return;
+
+  var titleEl = document.getElementById('ocrTitle');
+  var statusEl = document.getElementById('ocrStatus');
+  var barEl = document.getElementById('ocrBar');
+  var prevEl = document.getElementById('ocrPreview');
+  var readEl = document.getElementById('ocrRead');
+  var chipsEl = document.getElementById('ocrChips');
+  var manualEl = document.getElementById('ocrManual');
+  var textEl = document.getElementById('ocrText');
+  var goEl = document.getElementById('ocrGo');
+  var closeEl = document.getElementById('ocrClose');
+  var qEl = document.getElementById('q');
+
+  var worker = null, workerP = null, busy = false, lastUrl = '', toast = null;
+
+  /* ---------- أوفلاين: نخزّن ملفات المحرك بس (مش الصفحة) ---------- */
+  function regSW() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+    try {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    } catch (e) {}
+  }
+  if (document.readyState === 'complete') regSW();
+  else window.addEventListener('load', regSW);
+
+  /* ---------- المحرك: بيتحمّل أول ما يدوس بس ---------- */
+  function loadLib() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = './ocr-tesseract.js';
+      s.async = true;
+      s.onload = function () { window.Tesseract ? res(window.Tesseract) : rej(new Error('lib')); };
+      s.onerror = function () { rej(new Error('lib')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function statusFor(m) {
+    var s = String(m.status || '');
+    if (s.indexOf('core') > -1) return 'بنزّل محرك القراءة…';
+    if (s.indexOf('traineddata') > -1 || s.indexOf('language') > -1) return 'بنزّل قاموس الحروف…';
+    if (s.indexOf('initializ') > -1) return 'بجهّز المحرك…';
+    if (s.indexOf('recogniz') > -1) return 'بقرأ الصورة…';
+    return 'بجهّز…';
+  }
+
+  function startWorker() {
+    if (worker) return Promise.resolve(worker);
+    if (workerP) return workerP;
+    workerP = loadLib().then(function (T) {
+      return T.createWorker('eng', 1, {
+        workerPath: './ocr-worker.js',
+        corePath: './ocr-core.wasm.js',
+        langPath: '.',
+        workerBlobURL: false,
+        gzip: true,
+        logger: function (m) {
+          if (m && m.status) {
+            setStatus(statusFor(m));
+            if (typeof m.progress === 'number') setBar(m.progress);
+          }
+        }
+      });
+    }).then(function (w) {
+      return w.setParameters({ tessedit_pageseg_mode: '11' }).then(function () { worker = w; return w; });
+    });
+    return workerP;
+  }
+
+  /* ---------- تجهيز الصورة: رمادي + تباين، أو أبيض/أسود ---------- */
+  function prep(img, o) {
+    o = o || {};
+    var crop = o.crop || 0;
+    var sx = 0, sy = 0, sw = img.width, sh = img.height;
+    if (crop) { sw = Math.round(img.width * crop); sh = Math.round(img.height * crop); sx = Math.round((img.width - sw) / 2); sy = Math.round((img.height - sh) / 2); }
+    var r = (o.max || 1600) / Math.max(sw, sh);
+    if (r > 3) r = 3;
+    var w = Math.max(16, Math.round(sw * r)), h = Math.max(16, Math.round(sh * r));
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var x = c.getContext('2d');
+    x.imageSmoothingEnabled = true;
+    try { x.imageSmoothingQuality = 'high'; } catch (e) {}
+    x.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    var d = x.getImageData(0, 0, w, h), p = d.data, i, g, mn = 255, mx = 0;
+    for (i = 0; i < p.length; i += 4) {
+      g = (p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114) | 0;
+      p[i] = p[i + 1] = p[i + 2] = g;
+      if (g < mn) mn = g;
+      if (g > mx) mx = g;
+    }
+    var rng = Math.max(1, mx - mn);
+    for (i = 0; i < p.length; i += 4) {
+      var v = ((p[i] - mn) * 255 / rng) | 0;
+      if (o.invert) v = 255 - v;
+      p[i] = p[i + 1] = p[i + 2] = v;
+    }
+    if (o.mode === 'bin') {
+      var k = Math.max(9, Math.round(w / 40) | 1), half = (k - 1) >> 1;
+      var ii = new Float64Array((w + 1) * (h + 1)), x1, y1;
+      for (y1 = 0; y1 < h; y1++) {
+        var rowsum = 0;
+        for (x1 = 0; x1 < w; x1++) {
+          rowsum += p[(y1 * w + x1) * 4];
+          ii[(y1 + 1) * (w + 1) + (x1 + 1)] = ii[y1 * (w + 1) + (x1 + 1)] + rowsum;
+        }
+      }
+      var C = 9;
+      for (y1 = 0; y1 < h; y1++) {
+        var y0 = Math.max(0, y1 - half), y2 = Math.min(h - 1, y1 + half);
+        for (x1 = 0; x1 < w; x1++) {
+          var x0 = Math.max(0, x1 - half), x2 = Math.min(w - 1, x1 + half);
+          var area = (y2 - y0 + 1) * (x2 - x0 + 1);
+          var sum = ii[(y2 + 1) * (w + 1) + (x2 + 1)] - ii[y0 * (w + 1) + (x2 + 1)] - ii[(y2 + 1) * (w + 1) + x0] + ii[y0 * (w + 1) + x0];
+          var m = sum / area;
+          var idx = (y1 * w + x1) * 4;
+          var on = p[idx] > m - C ? 255 : 0;
+          p[idx] = p[idx + 1] = p[idx + 2] = on;
+        }
+      }
+    }
+    x.putImageData(d, 0, 0);
+    return c;
+  }
+
+  /* ---------- الكلام اللي الموقع عارفه ---------- */
+  var VOCAB = null, ORDER = null;
+  function N(s) { return String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function buildVocab() {
+    if (VOCAB) return VOCAB;
+    VOCAB = {};
+    ORDER = [];
+    var M = (window.BATTERY_DATA && window.BATTERY_DATA.models) || [];
+    function add(key, query, label, make) {
+      if (!key || key.length < 2) return;
+      if (!VOCAB[key]) { VOCAB[key] = { query: query, label: label, make: make }; ORDER.push(key); }
+    }
+    for (var i = 0; i < M.length; i++) {
+      var m = M[i];
+      add(N(m.model_en), m.model_en || m.model, m.model || m.model_en, m.make);
+      var al = m.nameAliases || [];
+      for (var a = 0; a < al.length; a++) add(N(al[a]), al[a], al[a], m.make);
+      add(N(m.make_en), m.make_en || m.make, m.make, m.make);
+    }
+    return VOCAB;
+  }
+
+  function lev(a, b) {
+    if (a === b) return 0;
+    var la = a.length, lb = b.length, i, j, prev = [], cur = [];
+    if (!la) return lb;
+    if (!lb) return la;
+    for (j = 0; j <= lb; j++) prev[j] = j;
+    for (i = 1; i <= la; i++) {
+      cur[0] = i;
+      for (j = 1; j <= lb; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      prev = cur.slice();
+    }
+    return prev[lb];
+  }
+
+  function candidates(text) {
+    buildVocab();
+    var toks = String(text || '').toUpperCase().split(/[^A-Z0-9]+/), out = {}, t, i;
+    for (i = 0; i < toks.length; i++) {
+      t = toks[i];
+      if (!t || t.length < 3 || t.length > 22) continue;
+      var variants = [t];
+      /* 0/O و1/I و5/S — غلطات OCR الشائعة */
+      var alt = t.replace(/0/g, 'O').replace(/1/g, 'I').replace(/5/g, 'S');
+      if (alt !== t) variants.push(alt);
+      for (var vi = 0; vi < variants.length; vi++) {
+        var v = variants[vi], key, sc;
+        if (VOCAB[v]) { out[v] = { score: 1, key: v, tok: t }; continue; }
+        if (v.length < 5) continue;
+        for (var oi = 0; oi < ORDER.length; oi++) {
+          key = ORDER[oi];
+          if (Math.abs(key.length - v.length) > 3) continue;
+          var d = lev(v, key);
+          var maxLen = Math.max(v.length, key.length);
+          if (d === 0) sc = 1;
+          else {
+            sc = 1 - d / maxLen;
+            /* «PRESS» جوه «EXPRESS» مش دليل — الكلمة اللي اتقرت لازم تكون بطول الاسم */
+            if (d <= 2 && key.length >= 6 && v.length >= key.length - 1 && v.indexOf(key) > -1) sc = Math.max(sc, 0.88);
+            if (d > 2) sc = 0;
+          }
+          if (maxLen < 5) sc = Math.min(sc, 0.7);
+          if (sc >= 0.74 && (!out[key] || sc > out[key].score)) out[key] = { score: sc, key: key, tok: t };
+        }
+      }
+    }
+    var list = [];
+    for (var k in out) list.push(out[k]);
+    list.sort(function (a, b) { return b.score - a.score || a.key.length - b.key.length; });
+    return list.slice(0, 6);
+  }
+
+  /* ---------- فتح النتيجة ---------- */
+  function openQuery(query, label, score) {
+    if (!qEl) return;
+    qEl.value = query;
+    try { qEl.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+    closePanel();
+    showToast(label || query, score);
+    try {
+      var grid = document.getElementById('grid');
+      if (grid) {
+        var y = grid.getBoundingClientRect().top + (window.pageYOffset || 0) - 90;
+        if (y > 0) window.scrollTo(0, y);
+      }
+    } catch (e) {}
+  }
+
+  function showToast(label, score) {
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'ocr-toast';
+      toast.setAttribute('role', 'status');
+      document.body.appendChild(toast);
+    }
+    toast.innerHTML = '';
+    var span = document.createElement('span');
+    span.innerHTML = 'اللي قرأته: <b></b> — النتائج تحت';
+    span.querySelector('b').textContent = label;
+    var again = document.createElement('button');
+    again.type = 'button';
+    again.textContent = 'مش هي؟';
+    again.addEventListener('click', function () { hideToast(); showPanel(); manual(true); });
+    toast.appendChild(span);
+    toast.appendChild(again);
+    toast.hidden = false;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(hideToast, 9000);
+  }
+  function hideToast() { if (toast) toast.hidden = true; }
+
+  function setStatus(t) { if (statusEl) statusEl.textContent = t; }
+  function setBar(p) { if (barEl) barEl.style.width = Math.round(Math.max(0, Math.min(1, p)) * 100) + '%'; }
+  function showPanel() { panel.hidden = false; }
+  function closePanel() { panel.hidden = true; }
+  function manual(on, text) {
+    if (manualEl) manualEl.hidden = !on;
+    if (on && text != null && textEl) textEl.value = text;
+    if (on && textEl) setTimeout(function () { try { textEl.focus(); } catch (e) {} }, 60);
+  }
+  function chips(list) {
+    if (!chipsEl) return;
+    chipsEl.innerHTML = '';
+    chipsEl.hidden = !list.length;
+    list.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ocr-chip';
+      b.textContent = it.label;
+      b.addEventListener('click', function () { openQuery(it.query, it.label, it.score); });
+      chipsEl.appendChild(b);
+    });
+  }
+
+  /* ---------- المسار الكامل ---------- */
+  function run(file) {
+    if (busy || !file) return;
+    busy = true;
+    btn.disabled = true;
+    showPanel();
+    chips([]);
+    manual(false);
+    if (readEl) { readEl.hidden = true; readEl.textContent = ''; }
+    setStatus('بنفتح الصورة…');
+    setBar(0.02);
+    titleEl.textContent = 'بقرأ الصورة…';
+    if (lastUrl) { try { URL.revokeObjectURL(lastUrl); } catch (e) {} }
+    lastUrl = URL.createObjectURL(file);
+    prevEl.src = lastUrl;
+
+    var img = new Image();
+    img.onload = function () {
+      startWorker().then(function (w) {
+        var passes = [
+          { max: 1600, mode: 'gray', psm: '11', crop: 0 },
+          { max: 2000, mode: 'bin', psm: '11', crop: 0.55 }
+        ];
+        var idx = 0, all = [], best = null;
+        function step() {
+          if (idx >= passes.length || (best && best.score >= 0.9)) return done();
+          var o = passes[idx++];
+          setStatus(o.crop ? 'بقرأ الجزء اللي في النص…' : 'بقرأ الصورة…');
+          setBar(0.15 + 0.25 * idx);
+          var canvas = prep(img, o);
+          var _t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+          return w.setParameters({ tessedit_pageseg_mode: o.psm })
+            .then(function () { return w.recognize(canvas); })
+            .then(function (r) {
+              var text = (r && r.data && r.data.text) || '';
+              (window.__ocrLog = window.__ocrLog || []).push({ pass: idx, mode: o.mode, max: o.max, ms: Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - _t0), text: text.replace(/\s+/g, ' ').slice(0, 120) });
+              if (text) all.push(text);
+              var c = candidates(text);
+              if (c.length && (!best || c[0].score > best.score)) best = c[0];
+              return step();
+            })
+            .catch(function () { return step(); });
+        }
+        function done() {
+          setBar(1);
+          var raw = all.join(' ').replace(/\s+/g, ' ').trim();
+          var shown = raw.length > 90 ? raw.slice(0, 90) + '…' : raw;
+          window.__ocrBest = best || null;
+          var rank = candidates(raw), margin = 1;
+          if (rank.length > 1) margin = rank[0].score - rank[1].score;
+          window.__ocrRaw = raw;
+          var bref = best ? VOCAB[best.key] : null;
+          if (bref && best.score >= 0.9 && margin >= 0.05) {
+            openQuery(bref.query, bref.label, best.score);
+          } else {
+            var opts = [];
+            if (best) {
+              buildVocab();
+              var c2 = candidates(raw).slice(0, 3);
+              for (var i = 0; i < c2.length; i++) {
+                var ref = VOCAB[c2[i].key];
+                if (!ref) continue;
+                var dup = false;
+                for (var j = 0; j < opts.length; j++) if (opts[j].query === ref.query) dup = true;
+                if (!dup) opts.push({ label: ref.label, query: ref.query, score: c2[i].score });
+              }
+            }
+            if (readEl) {
+              readEl.hidden = !shown;
+              readEl.innerHTML = shown ? 'اللي قرأته: <b></b>' : '';
+              if (shown) readEl.querySelector('b').textContent = shown;
+            }
+            if (opts.length) {
+              setStatus('مش متأكد ١٠٠٪ — دي أقرب حاجات للّي قرأته. دوس على اللي صح:');
+              chips(opts);
+              manual(true, opts[0].label);
+            } else {
+              setStatus(shown ? 'مقدرتش أطلع اسم عربية من الصورة. اكتب اللي شايفه على الشنطة:' : 'مقدرتش أقرا حاجة في الصورة. اكتب الاسم اللي على الشنطة:');
+              manual(true, shown || '');
+            }
+            titleEl.textContent = 'محتاج تأكيد';
+          }
+          finish();
+        }
+        step();
+      }).catch(function (err) {
+        setStatus('محرك القراءة مش راضي ينزل. اتأكد من النت وجرّب تاني، أو اكتب الاسم تحت.');
+        manual(true, '');
+        titleEl.textContent = 'محتاج تأكيد';
+        finish();
+      });
+    };
+    img.onerror = function () {
+      setStatus('الصورة مش راضية تفتح. جرّب صورة تانية.');
+      manual(true, '');
+      finish();
+    };
+    img.src = lastUrl;
+  }
+
+  function finish() {
+    busy = false;
+    btn.disabled = false;
+  }
+
+  /* ---------- الأحداث ---------- */
+  btn.addEventListener('click', function () {
+    if (busy) return;
+    hideToast();
+    input.value = '';
+    input.click();
+  });
+  input.addEventListener('change', function () {
+    var f = input.files && input.files[0];
+    if (f) run(f);
+  });
+  if (closeEl) closeEl.addEventListener('click', closePanel);
+  if (goEl) goEl.addEventListener('click', function () {
+    var v = String((textEl && textEl.value) || '').trim();
+    if (!v) { try { textEl.focus(); } catch (e) {} return; }
+    var c = candidates(v);
+    var query = (c.length && c[0].score >= 0.74) ? VOCAB[c[0].key].query : v;
+    openQuery(query, v, 1);
+  });
+  if (textEl) textEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); if (goEl) goEl.click(); }
+  });
+})();
+
 </script>
 </body>
 </html>
