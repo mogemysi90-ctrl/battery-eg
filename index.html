@@ -1587,11 +1587,23 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1684,"codes":{"3
     classFam = cls.fam;
     var compactQ = (words.length === 1 && words[0].length >= 3 && /^[a-z0-9]+$/.test(words[0])) ? words[0] : "";
     var noSearch = false;   // وضع قياس داخلي: نتجاهل نص البحث ونشوف الفلاتر لوحدها
-    function cardAmp(m) {   // الأمبير اللي الكارت بيعرضه كبير — الفلتر بيطابق ده، مش مدى السوق
+    function cardAmpSpan(m) {   // الرقم الكبير اللي على الكارت: [لو، هاي]. لو مفرد، الاتنين زي بعض
       var sp = m.specs || {};
       var shown = m.egy ? m.egy.range : ((sp && sp.ah) ? sp.ah : String(m.ah_range || "—").split("–")[0]);
-      var v = parseFloat(String(shown == null ? "" : shown).replace(/[^0-9.]/g, ""));
-      return isNaN(v) ? null : v;
+      var ns = String(shown == null ? "" : shown).match(/[0-9]+(?:\.[0-9]+)?/g);
+      if (!ns || !ns.length) return null;
+      var lo = parseFloat(ns[0]), hi = parseFloat(ns[ns.length - 1]);
+      if (isNaN(lo)) return null;
+      if (isNaN(hi) || hi < lo) hi = lo;
+      return [lo, hi];
+    }
+    function cardAmpHit(m, a) {   // مدى على الكارت: بيطابق أي أمبير جواه. رقم مفرد: بيطابق نفسه بس
+      var r = cardAmpSpan(m);
+      return !!r && a >= r[0] && a <= r[1];
+    }
+    function cardAmpExact(m, a) {
+      var r = cardAmpSpan(m);
+      return !!r && r[0] === a && r[1] === a;
     }
     var hit = function (m) {
       if (tierOnly && m.tier !== "confirmed") return false;
@@ -1607,7 +1619,7 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1684,"codes":{"3
       if (m.notEg && !mf && activeMake === "الكل") return false;
       if (activeMake !== "الكل" && m.make !== activeMake) return false;
       if (mf && [].concat(mf).indexOf(m.make) === -1) return false;
-      if (ampN != null && cardAmp(m) !== ampN) return false;
+      if (ampN != null && !cardAmpHit(m, ampN)) return false;
       if (!noSearch) {
         if (years.length) {
           var sp = yearOf(m);
@@ -1689,6 +1701,21 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1684,"codes":{"3
           var rowsGen = D.models.filter(hit);
           if (rowsGen.length) { rows = rowsGen; } else { words = savedW; }
         }
+      }
+    }
+    // رقم جوه كويري فيه كلمة (زي «كورولا 60»): لو النص لوحده ملقاش حاجة، نجرّبه كفلتر أمبير
+    if (!rows.length && ampN == null && words.length >= 2) {
+      var ampIdx = -1;
+      for (var aw = 0; aw < words.length; aw++) {
+        if (/^[0-9]{2,3}$/.test(words[aw]) && +words[aw] >= 25 && +words[aw] <= 120) { ampIdx = aw; break; }
+      }
+      if (ampIdx !== -1) {
+        var savedW3 = words.slice();
+        var savedAmp = ampN;
+        ampN = +words[ampIdx];
+        words = words.slice(0, ampIdx).concat(words.slice(ampIdx + 1));
+        var rowsAmp = D.models.filter(hit);
+        if (rowsAmp.length) { rows = rowsAmp; } else { ampN = savedAmp; words = savedW3; }
       }
     }
     // رقم موتور (٥٠–٦٠٠) في كويري حروف+رقم: نجرّب الحروف لوحدها
@@ -1789,8 +1816,8 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1684,"codes":{"3
         if (xm !== ym) return xm ? -1 : 1;
       }
       if (ampN != null) {
-        var xa = (cardAmp(x) === ampN) ? 1 : 0;
-        var ya = (cardAmp(y) === ampN) ? 1 : 0;
+        var xa = cardAmpExact(x, ampN) ? 2 : (cardAmpHit(x, ampN) ? 1 : 0);
+        var ya = cardAmpExact(y, ampN) ? 2 : (cardAmpHit(y, ampN) ? 1 : 0);
         if (xa !== ya) return ya - xa;
       }
       var xs = softHit(x), ys = softHit(y);
