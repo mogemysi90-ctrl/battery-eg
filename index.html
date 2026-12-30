@@ -770,7 +770,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
   </details>
 
   <p class="empty" id="emptyState" hidden>
-    مفيش موديل بالاسم ده — جرّب اسم تاني أو كود بطارية.
+    مفيش موديل بالاسم ده — جرّب اسم تاني، أو كود بطارية، أو الأمبير (مثال: ٧٠ أمبير).
   </p>
 
   <section class="section intro" id="introBox" aria-labelledby="introTitle" hidden>
@@ -1283,7 +1283,7 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1683,"codes":{"3
   var clearBtn = document.getElementById("clearBtn");
   var countLine = document.getElementById("countLine");
   var empty = document.getElementById("emptyState");
-  var EMPTY_DEF = (empty.textContent || "").trim() || "مفيش موديل بالاسم ده — جرّب اسم تاني أو كود بطارية.";
+  var EMPTY_DEF = (empty.textContent || "").trim() || "مفيش موديل بالاسم ده — جرّب اسم تاني، أو كود بطارية، أو الأمبير (مثال: ٧٠ أمبير).";
   var FILTER_EMPTY = "مفيش نتايج بالفلتر ده — جرّب تشيل فلتر أو تغيّر الأمبير.";
   var chipsBox = document.getElementById("makeChips");
   var activeMake = "الكل";
@@ -1717,6 +1717,15 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1683,"codes":{"3
       .replace(/(\d)\s*[.,]\s*(\d)/g, " ")
       .replace(/(\d{3,4})\s*(cc|سي سي)\b/gi, " ");
     var term = norm(typed);
+    (function () {   // v31: كود مكتوب بمسافة (NS 60L) يتقرأ ككود واحد
+      var flat = term.replace(/ /g, "");
+      if (flat && flat !== term && /^[a-z0-9]{3,12}$/.test(flat) && /[0-9]/.test(flat)) {
+        var ks = Object.keys(D.codes || {});
+        for (var ki = 0; ki < ks.length; ki++) {
+          if (norm(ks[ki]).replace(/ /g, "") === flat) { term = flat; break; }
+        }
+      }
+    })();
     term = term.replace(/(\S)((?:19|20)\d{2})(?=\s|$)/g, function (all, a, y) {
       var n = parseInt(y, 10);
       return (n >= 1980 && n <= 2030) ? a + " " + y : all;
@@ -1807,6 +1816,7 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1683,"codes":{"3
     words = cls.words;
     classFam = cls.fam;
     var compactQ = (words.length === 1 && words[0].length >= 3 && /^[a-z0-9]+$/.test(words[0])) ? words[0] : "";
+    if (!compactQ && words.length > 1 && words.every(function (w) { return /^[a-z0-9]+$/.test(w); })) { var joinedQ = words.join(""); if (joinedQ.length >= 3 && joinedQ.length <= 12 && /[0-9]/.test(joinedQ)) compactQ = joinedQ; }
     var noSearch = false;   // وضع قياس داخلي: نتجاهل نص البحث ونشوف الفلاتر لوحدها
     function cardAmpSpan(m) {   // الرقم الكبير اللي على الكارت: [لو، هاي]. لو مفرد، الاتنين زي بعض
       var sp = m.specs || {};
