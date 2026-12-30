@@ -1166,6 +1166,7 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1684,"codes":{"3
     return d[al][bl];
   }
   // أقرب مسافة تعديل بين الكلمة وأي كلمة في الهايستاك (٩٩ = مفيش مطابقة)
+  var fzMax = 1;   // أقصى مسافة مقبولة في وضع fuzzy (بتتغيّر في مرحلة تانية)
   function fuzzyDist(hay, w) {
     if (w.length < 3) return 99;
     if (/[0-9]/.test(w)) return 99;
@@ -1174,15 +1175,13 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1684,"codes":{"3
     var best = 99;
     for (var i = 0; i < toks.length; i++) {
       var t = toks[i];
-      if (!t || Math.abs(t.length - w.length) > 1) continue;
+      if (!t || Math.abs(t.length - w.length) > fzMax) continue;
       var dd = dam(t, w);
-      if (dd >= best) continue;
-      if (dd <= 1 && dd / Math.max(t.length, w.length) <= lim) best = dd;
-      if (best === 0) break;
+      if (dd > fzMax || dd >= best) continue;
+      if (dd / Math.max(t.length, w.length) <= lim) best = dd;
     }
     return best;
   }
-  function fuzzyHit(hay, w) { return fuzzyDist(hay, w) <= 1; }
   function hitHay(hay, w) {
     // كلمة لاتينية قصيرة (حرفين) تتقارن ككلمة كاملة: "mg" مش جوه "emgrand"
     if (/^[a-z0-9]+$/.test(w)) return (" " + hay + " ").indexOf(" " + w + " ") !== -1;
@@ -1633,15 +1632,21 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1684,"codes":{"3
       if (!fuzzyOn) {
         ok = words.every(function (w) { return hitHay(m._hay, w); });
       } else {
-        // وضع fuzzy: بنقبل بس اللي أقرب مسافة ليه ١ أو أقل، وبنحفظ المسافة للترتيب
-        m._fz = 99;
+        // وضع fuzzy: بنقبل لحد مسافة fzMax (١، أو ٢ للكلمات ٥ حروف أو أكتر)، وبنحفظ المسافة للترتيب
+        m._fz = 99; m._fzw = 0; m._fzm = 0;
         ok = true;
+        var fzWhole = 1, fzMake = 1;
+        var fzNm = norm((m.model || "") + " " + (m.model_en || ""));
+        var fzMk = norm((m.make || "") + " " + (m.make_en || ""));
         for (var fw = 0; fw < words.length; fw++) {
           if (hitHay(m._hay, words[fw])) continue;
           var fdd = fuzzyDist(m._hay, words[fw]);
-          if (fdd > 1) { ok = false; break; }
+          if (fdd > fzMax) { ok = false; break; }
           if (fdd < m._fz) m._fz = fdd;
+          if (fuzzyDist(fzNm, words[fw]) !== fdd) fzWhole = 0;   // المطابقة جوه اسم الموديل نفسه
+          if (fuzzyDist(fzMk, words[fw]) !== fdd) fzMake = 0;    // المطابقة على اسم الماركة
         }
+        if (ok) { m._fzw = fzWhole; m._fzm = fzMake; }
       }
       if (!ok && compactQ) ok = m._cat.indexOf(compactQ) !== -1;
       return ok;
@@ -1703,17 +1708,28 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1684,"codes":{"3
       altNoYear = D.models.filter(hit);
       years = _sy;
     }
-    if (!rows.length && words.length && !(altNoYear && altNoYear.length)) {
-      fuzzyOn = true;
-      rows = D.models.filter(hit);
-      if (!rows.length && makeFilter) {
+    var fzPass = function () {
+      var r = D.models.filter(hit);
+      if (!r.length && makeFilter) {
         var keepMake = makeFilter, keepWords = words;
         makeFilter = null;
         words = rawWords.slice();
-        rows = D.models.filter(hit);
+        r = D.models.filter(hit);
         makeFilter = keepMake;
         words = keepWords;
       }
+      return r;
+    };
+    if (!rows.length && words.length && !(altNoYear && altNoYear.length)) {
+      fuzzyOn = true;
+      fzMax = 1;
+      rows = fzPass();
+      // مسافة ٢ مسموحة للكلمات ٥ حروف أو أكتر، وبس لو مفيش ولا نتيجة بمسافة ١
+      if (!rows.length && words.some(function (w) { return w.length >= 5; })) {
+        fzMax = 2;
+        rows = fzPass();
+      }
+      fzMax = 1;
       fuzzyOn = false;
       fuzzyUsed = rows.length > 0;
     }
@@ -1766,6 +1782,7 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1684,"codes":{"3
     };
     rows.sort(function (x, y) {
       if (fuzzyUsed && (x._fz == null ? 99 : x._fz) !== (y._fz == null ? 99 : y._fz)) return (x._fz == null ? 99 : x._fz) - (y._fz == null ? 99 : y._fz);
+      if (fuzzyUsed && (x._fzw || 0) !== (y._fzw || 0)) return (y._fzw || 0) - (x._fzw || 0);
       if (qCodes.length) {
         var xc = String(x.code || "").toUpperCase(), yc = String(y.code || "").toUpperCase();
         var xm = qCodes.indexOf(xc) !== -1, ym = qCodes.indexOf(yc) !== -1;
@@ -1791,7 +1808,14 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1684,"codes":{"3
       }
       return 0;
     });
-    if (fuzzyUsed && rows.length > 15) rows = rows.slice(0, 15);
+    if (fuzzyUsed && rows.length > 15) {
+      if (rows[0] && rows[0]._fzm) {              // أقرب تطابق اسم ماركة → كل موديلاتها
+        var mkKeep = rows[0].make;
+        rows = rows.filter(function (m) { return m.make === mkKeep; });
+      } else {
+        rows = rows.slice(0, 15);
+      }
+    }
     lastRows = rows;
     lastAmp = ampN;
     confN = rows.filter(function (m) { return m.tier === "confirmed"; }).length;
