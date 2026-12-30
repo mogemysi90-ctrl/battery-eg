@@ -520,6 +520,93 @@ details summary:hover{background:#f1f4f9}
     .src-line a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;margin-inline-start:-6px;flex:1 1 auto}
     .src-line .src-plain{display:inline-flex;align-items:center;min-height:44px}
   }
+
+/* ===================== v20: إصلاحات الموبايل ===================== */
+
+/* مؤشر تحميل: بيتشال أول ما الكروت تترسم (render بيفضي #grid) */
+.boot{grid-column:1/-1;display:flex;flex-direction:column;gap:12px}
+.boot-txt{text-align:center;font-size:.86rem;font-weight:600;color:var(--ink-2);margin:2px 0 4px}
+.boot-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow-sm)
+}
+.boot-card i{
+  display:block;height:14px;border-radius:8px;
+  background:linear-gradient(90deg,#e9edf3 25%,#f5f8fb 37%,#e9edf3 63%);
+  background-size:400% 100%;animation:bootSh 1.4s ease infinite
+}
+.boot-card i:first-child{height:20px;width:58%}
+.boot-card i:nth-child(2){width:86%}
+.boot-card i:nth-child(3){width:70%}
+@keyframes bootSh{0%{background-position:100% 0}100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.boot-card i{animation:none}}
+
+/* زر «معنى العلامات» — ديسكتوب: مخفي، الليجند ظاهر زي ما هو */
+.legend-btn{display:none}
+
+/* فقرة الشرح بعد ما تتنقل تحت */
+.masthead-lede.is-moved{max-width:none;color:var(--ink-2);font-size:.9rem;line-height:1.85;margin-top:10px}
+.masthead-lede.is-moved b{color:var(--ink);font-weight:600}
+
+/* أهداف اللمس ≥44px (تابلت وموبايل) */
+@media screen and (max-width:820px){
+  .seg{gap:8px;padding:4px}
+  .seg button{min-height:44px;padding:10px 8px}
+  .seg.wrap button{min-height:44px;padding:10px 8px}
+  .clear-filters{min-height:44px;padding:12px 16px;display:inline-flex;align-items:center;justify-content:center}
+  details summary{min-height:44px;padding:12px}
+  details details summary{min-height:44px;padding:12px 10px}
+  .method summary{min-height:44px;display:flex;align-items:center}
+  .more-body .src-list li{align-items:center;padding:2px 0}
+  .more-body .src-list li a{display:inline-flex;align-items:center;min-height:44px;padding:5px 0;line-height:1.4}
+  .more-body .src-list li .says{align-self:center}
+  .src-line{display:flex;align-items:center;min-height:44px;margin-top:6px;padding-top:6px}
+  .src-line a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;margin-inline-start:-6px}
+  .src-line .src-plain{display:inline-flex;align-items:center;min-height:44px}
+}
+
+/* شاشات الموبايل: الهيدر والشرح والليجند يتقلّصوا */
+@media screen and (max-width:430px){
+  .masthead{padding:10px 0 12px}
+  .brand{gap:10px}
+  .brand .logo{width:38px;height:38px;border-radius:10px;padding:4px}
+  .brand h1{font-size:1.06rem;letter-spacing:-.1px}
+  .brand .tag{font-size:.7rem;margin-top:1px}
+  .pill-badge{font-size:.64rem;padding:4px 9px}
+
+  .masthead-body{margin-top:8px;gap:0}
+  .hero-stats{flex-wrap:nowrap;gap:0;margin-top:0;overflow:hidden}
+  .stat{background:none;border:0;border-radius:0;padding:0;gap:4px}
+  .stat b{font-size:.74rem}
+  .stat span{font-size:.7rem;color:rgba(255,255,255,.66)}
+  .stat + .stat::before{content:"·";margin:0 7px;color:rgba(255,255,255,.42);font-weight:700}
+
+  .search-panel{padding:12px;border-radius:14px}
+  .search-panel.is-compact{padding:8px 10px}
+  .field-label{font-size:.76rem;margin-bottom:6px}
+  .panel-hint{display:none}
+  .search-input{height:46px;font-size:.95rem;padding-right:36px;padding-left:12px}
+  .search-input:not(:placeholder-shown){padding-left:62px}
+  .search-icon{right:10px;width:18px;height:18px}
+  .filter-toggle{height:46px;padding:0 10px;font-size:.8rem;gap:5px}
+  .ghost{font-size:.74rem;padding:5px 10px}
+
+  .results-head{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 2px 4px;text-align:right}
+  .results-head > .count{flex:1 1 0;min-width:0;font-size:.78rem;line-height:1.5}
+  .results-head > .legend{display:none}
+  .legend-btn{
+    display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;
+    font:inherit;font-size:.9rem;font-weight:700;color:var(--brand);background:#fff;
+    border:1px solid var(--line);border-radius:999px;cursor:pointer
+  }
+  .legend-btn .qm{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:.82rem;font-weight:700;line-height:1}
+  .results-head.legend-open > .legend{
+    display:flex;flex-direction:column;align-items:flex-start;gap:6px;flex:1 1 100%;
+    font-size:.72rem;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px
+  }
+  .results-head.legend-open .legend-btn{background:var(--brand-soft)}
+  .legend-item{white-space:normal;line-height:1.5}
+}
 </style>
 </head>
 <body>
@@ -601,7 +688,8 @@ details summary:hover{background:#f1f4f9}
 
   <div class="results-head">
     <p class="count" id="countLine" aria-live="polite"></p>
-    <p class="legend">
+    <button type="button" class="legend-btn" id="legendBtn" aria-expanded="false" aria-controls="legendBox" aria-label="معنى العلامات" title="معنى العلامات"><span class="qm" aria-hidden="true">؟</span></button>
+    <p class="legend" id="legendBox">
       <span class="legend-item"><span class="pill tier-ok">مؤكد</span> مصدرين مصريين متفقين أو كتالوج مصنّع</span>
       <span class="legend-item"><span class="pill tier-eg">مصري</span> مقال متجر مصري واحد — مش تأكيد</span>
       <span class="legend-item"><span class="pill tier-gulf">خليجي</span> مصدر خليجي منشور</span>
@@ -613,7 +701,13 @@ details summary:hover{background:#f1f4f9}
   <p class="print-head" id="printHead" hidden></p>
   <div class="print-table" id="printTable" hidden></div>
 
-  <section class="grid" id="grid" aria-label="نتائج"></section>
+  <section class="grid" id="grid" aria-label="نتائج">
+    <div class="boot" id="boot" role="status">
+      <p class="boot-txt">بنحمّل الموديلات…</p>
+      <div class="boot-card" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="boot-card" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+  </section>
 
   <div class="more-wrap" id="moreWrap" hidden>
     <button class="more-btn" id="moreBtn" type="button">شوف الباقي</button>
@@ -629,6 +723,10 @@ details summary:hover{background:#f1f4f9}
   <p class="empty" id="emptyState" hidden>
     مفيش موديل بالاسم ده — جرّب اسم تاني أو كود بطارية، أو ابعتلنا الموديل نضيفه.
   </p>
+
+  <section class="section intro" id="introBox" aria-labelledby="introTitle" hidden>
+    <h2 id="introTitle">إزاي الموقع بيشتغل</h2>
+  </section>
 
   <section class="section how" aria-labelledby="howTitle">
     <h2 id="howTitle">قبل ما تشتري، اعمل التلاتة دول</h2>
@@ -2061,12 +2159,98 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1684,"codes":{"3
   if (panel && "classList" in panel) {
     var onScroll = function () {
       var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-      var compact = y > 160;
+      var compact = y > (document.documentElement.clientWidth <= 430 ? 40 : 160);
       panel.classList.toggle("is-compact", compact);
       if (!compact) closeFilters();
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
+  }
+})();
+</script>
+
+<script>
+/* v20 — طبقة عرض فقط: نقل الشرح، زر الليجند، الكيبورد، الـplaceholder. مش بتغيّر البيانات ولا النتايج. */
+(function () {
+  var q = document.getElementById("q");
+  var panel = document.getElementById("searchPanel");
+  var head = document.querySelector(".results-head");
+  var legendBtn = document.getElementById("legendBtn");
+  var intro = document.getElementById("introBox");
+  var lede = document.querySelector(".masthead-lede");
+  var mqSmall = window.matchMedia("(max-width: 430px)");
+  var mqTouch = window.matchMedia("(max-width: 820px)");
+
+  /* ١) فقرة الشرح الطويلة: تتنقل جوه «إزاي الموقع بيشتغل» على الموبايل وترجع مكانها على الديسكتوب */
+  function placeLede() {
+    if (!lede || !intro) return;
+    if (mqSmall.matches) {
+      if (lede.parentNode !== intro) {
+        intro.appendChild(lede);
+        lede.classList.add("is-moved");
+      }
+      intro.hidden = false;
+    } else if (lede.parentNode === intro) {
+      var body = document.querySelector(".masthead-body");
+      lede.classList.remove("is-moved");
+      if (body) body.insertBefore(lede, body.firstChild);
+      intro.hidden = true;
+    }
+  }
+  placeLede();
+  if (mqSmall.addEventListener) mqSmall.addEventListener("change", placeLede);
+  else if (mqSmall.addListener) mqSmall.addListener(placeLede);
+
+  /* ٢) زر «معنى العلامات» بيفتح الليجند */
+  if (legendBtn && head) {
+    legendBtn.addEventListener("click", function () {
+      var open = head.classList.toggle("legend-open");
+      legendBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+
+  /* ٣) الـplaceholder يتقصّر على الشاشات الصغيرة بدل ما يتقطع */
+  function setPlaceholder() {
+    if (!q) return;
+    var w = window.innerWidth;
+    q.placeholder = w <= 350 ? "كورولا" : (w <= 430 ? "كورولا أو NS60L" : "كورولا، صني، NS60L");
+  }
+  setPlaceholder();
+  window.addEventListener("resize", setPlaceholder);
+
+  /* ٤) أول ما يكتب: النتايج تطلع فوق الكيبورد وتفضل ظاهرة */
+  function panelStuckHeight() {
+    if (!panel) return 0;
+    var had = panel.classList.contains("is-compact");
+    if (!had) panel.classList.add("is-compact");
+    var h = Math.round(panel.getBoundingClientRect().height);
+    if (!had) panel.classList.remove("is-compact");
+    return h;
+  }
+  function revealResults() {
+    if (!mqTouch.matches || !head || !q) return;
+    if (!String(q.value || "").trim()) return;
+    var vv = window.visualViewport;
+    var vh = vv ? vv.height : window.innerHeight;
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var headTop = head.getBoundingClientRect().top + y;
+    var card = document.querySelector("#grid article.card");
+    var cardTop = card ? card.getBoundingClientRect().top + y : headTop + 40;
+    var h = panelStuckHeight();
+    var target = Math.max(0, Math.round(headTop - h - 8));
+    if (cardTop - y + 120 <= vh) return;   // الكارت باين أصلاً
+    if (y >= target) return;               // المستخدم نزل خلاص
+    window.scrollTo(0, target);
+  }
+  function queueReveal() {
+    if (window.requestAnimationFrame) requestAnimationFrame(revealResults);
+    else setTimeout(revealResults, 16);
+  }
+  if (q) q.addEventListener("input", queueReveal);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", function () {
+      if (document.activeElement === q) queueReveal();
+    });
   }
 })();
 </script>
