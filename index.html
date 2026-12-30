@@ -463,6 +463,18 @@ details summary:hover{background:#f1f4f9}
   .pill.askeg{background:#fdeaea;color:#b3261e}
   .gen-warn{font-size:.8rem;font-weight:600;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:10px;padding:8px 10px;margin-top:10px;line-height:1.6}
   .alts-wrap{display:none !important}
+  .legend .pill{background:transparent !important;border:0 !important;padding:0 !important;border-radius:0 !important;font-weight:700;font-size:.74rem}
+  .method{margin:18px 0 8px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px}
+  .method summary{cursor:pointer;font-weight:700;font-size:.86rem;color:var(--ink-2)}
+  .method[open] summary{margin-bottom:8px}
+  @media (max-width:640px){
+    .masthead{padding-bottom:10px}
+    .masthead-lede{font-size:.86rem;margin-top:6px}
+    .hero-stats{gap:6px;margin-top:8px}
+    .src-line{display:flex;align-items:center;min-height:44px;margin-top:6px;padding-top:6px}
+    .src-line a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;margin-inline-start:-6px;flex:1 1 auto}
+    .src-line .src-plain{display:inline-flex;align-items:center;min-height:44px}
+  }
 </style>
 </head>
 <body>
@@ -483,8 +495,6 @@ details summary:hover{background:#f1f4f9}
       <p class="masthead-lede">مقاس بطارية عربيتك في السوق المصري: <b>السعة</b> و<b>الأمبير</b> و<b>المقاس</b> و<b>اتجاه القطب</b> و<b>نوع البطارية</b> — قبل ما تنزل تشتري.</p>
       <div class="hero-stats" id="heroStats"></div>
     </div>
-    <p class="meta-line" id="metaLine"></p>
-    <p class="meta-line type-line" id="typeLine"></p><p class="meta-line src-note">السنين = سنين إنتاج الموديل من دليل تطبيقات منشور، والمقاس مصدره سوق أجنبي (مصر مش دايماً نفس المقاس) — اتأكد من الكود المكتوب على بطاريتك القديمة أو من المحل.</p>
   </div>
 </header>
 
@@ -559,6 +569,13 @@ details summary:hover{background:#f1f4f9}
   <div class="more-wrap" id="moreWrap" hidden>
     <button class="more-btn" id="moreBtn" type="button">شوف الباقي</button>
   </div>
+
+  <details class="method" id="methodBox">
+    <summary>المنهجية ومصادر الأرقام</summary>
+    <p class="meta-line" id="metaLine"></p>
+    <p class="meta-line type-line" id="typeLine"></p>
+    <p class="meta-line src-note">السنين = سنين إنتاج الموديل من دليل تطبيقات منشور، والمقاس مصدره سوق أجنبي (مصر مش دايماً نفس المقاس) — اتأكد من الكود المكتوب على بطاريتك القديمة أو من المحل.</p>
+  </details>
 
   <p class="empty" id="emptyState" hidden>
     مفيش موديل بالاسم ده — جرّب اسم تاني أو كود بطارية، أو ابعتلنا الموديل نضيفه.
@@ -980,13 +997,15 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1689,"codes":{"3
       '<div class="spec"><dt>القطب الموجب</dt><dd>' + pol(s.pol) + (m.pol_src === "source" ? '<small class="tsrc">من المصدر</small>' : (m.pol_src ? '<small class="tsrc">من جدول الأكواد</small>' : "")) + "</dd></div>" +
       (s.L ? '<div class="spec"><dt>المقاس (سم)</dt><dd dir="ltr" class="dim"><span class="num">' + fmtDim(s.L) + "×" + fmtDim(s.W) + "×" + fmtDim(s.H) + "</span></dd></div>" : "") +
       (s.box && s.box !== "—" ? '<div class="spec"><dt>العلبة</dt><dd dir="ltr"><span class="num">' + esc(s.box) + "</span>" + (s.system ? " <small>" + esc(s.system) + "</small>" : "") + "</dd></div>" : "") +
-      '<div class="spec type-spec"><dt>نوع البطارية</dt><dd>' +
-        (m.type
-          ? '<span class="' + typeCls(m.type) + '">' + esc(m.type) + "</span>" +
-            (m.type_src ? '<small class="tsrc">' + esc(m.type_src) + "</small>" : "")
-          : '<span class="t-unknown">غير مذكور</span>') +
-        (m.type_cond ? '<small class="tsrc cond-line">ولو فيها Start-Stop تبقى <bdi dir="ltr">' + esc(m.type_cond) + '</bdi></small>' : "") +
-        "</dd></div>" +
+      (m.type || m.type_cond
+        ? '<div class="spec type-spec"><dt>نوع البطارية</dt><dd>' +
+          (m.type
+            ? '<span class="' + typeCls(m.type) + '">' + esc(m.type) + "</span>" +
+              (m.type_src ? '<small class="tsrc">' + esc(m.type_src) + "</small>" : "")
+            : "") +
+          (m.type_cond ? '<small class="tsrc cond-line">ولو فيها Start-Stop تبقى <bdi dir="ltr">' + esc(m.type_cond) + '</bdi></small>' : "") +
+          "</dd></div>"
+        : "") +
       "</dl>" +
       (m.ah_range && String(m.ah_range).indexOf("–") !== -1
         ? '<p class="range-line">المدى في السوق: <bdi dir="ltr">' + esc(m.ah_range) + "</bdi> أمبير — الرقم اللي فوق في الكارت هو الأمبير الأساسي، والمدى للتفاصيل." + "</p>" : "") +
@@ -1164,9 +1183,7 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1689,"codes":{"3
     });
     var STOPW = {"بطارية":1,"بطاريه":1,"بطاريات":1,"بطاريه.":1,"بطارية.":1,"بطاريات.":1,
       "عربيتي":1,"عربيتى":1,"عربية":1,"عربيه":1,"عايز":1,"عاوز":1,"عايزة":1,
-      "محتاج":1,"محتاجه":1,"محتاجة":1,"ايه":1,"ايش":1,"إيه":1,"ممكن":1,"مقاس":1,"نوع":1,
-      "لعربيتي":1,"لعربيتى":1,"لعربية":1,"لعربيه":1,"للعربية":1,"للعربيه":1,"لبطارية":1,"لبطاريه":1,
-      "باربطارية":1,"بطاريتها":1,"بطاريتي":1,"عربياتي":1,"عربياتى":1};
+      "محتاج":1,"محتاجه":1,"محتاجة":1,"ايه":1,"ايش":1,"إيه":1,"ممكن":1,"مقاس":1,"نوع":1};
     var hadWords = words.length;
     words = words.filter(function (w) { return !STOPW[w]; });
     if (hadWords && !words.length && !years.length) {
