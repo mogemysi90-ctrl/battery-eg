@@ -1008,6 +1008,7 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1689,"codes":{"3
   var clearBtn = document.getElementById("clearBtn");
   var countLine = document.getElementById("countLine");
   var empty = document.getElementById("emptyState");
+  var EMPTY_DEF = (empty.textContent || "").trim() || "مفيش موديل بالاسم ده — جرّب اسم تاني أو كود بطارية.";
   var chipsBox = document.getElementById("makeChips");
   var activeMake = "الكل";
   var tierOnly = false;
@@ -1143,6 +1144,8 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1689,"codes":{"3
   }
 
   function render() {
+    empty.textContent = EMPTY_DEF;
+    empty.hidden = true;
     var typed = String(q.value || "")
       .replace(/(\d)\s*[.,]\s*(\d)/g, " ")
       .replace(/(\d{3,4})\s*(cc|سي سي)\b/gi, " ");
@@ -1159,6 +1162,19 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1689,"codes":{"3
       if (/^(19|20)\d{2}$/.test(w)) years.push(parseInt(w, 10));
       else words.push(w);
     });
+    var STOPW = {"بطارية":1,"بطاريه":1,"بطاريات":1,"بطاريه.":1,"بطارية.":1,"بطاريات.":1,
+      "عربيتي":1,"عربيتى":1,"عربية":1,"عربيه":1,"عايز":1,"عاوز":1,"عايزة":1,
+      "محتاج":1,"محتاجه":1,"محتاجة":1,"ايه":1,"ايش":1,"إيه":1,"ممكن":1,"مقاس":1,"نوع":1};
+    var hadWords = words.length;
+    words = words.filter(function (w) { return !STOPW[w]; });
+    if (hadWords && !words.length && !years.length) {
+      grid.innerHTML = ""; lastRows = []; shownN = 0; hasTerm = false; lastYears = [];
+      updateCount();
+      empty.textContent = "اكتب ماركة أو موديل العربية أو كود البطارية — مثال: كورولا 2020 أو 80D26L أو NS60L.";
+      empty.hidden = false;
+      clearBtn.hidden = !q.value;
+      return;
+    }
     if (words.length > 1) {
       words = words.filter(function (w) { return !/^(19|20)\d{2}$/.test(w); });
     }
@@ -1259,7 +1275,13 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1689,"codes":{"3
       }
     }
     fuzzyUsed = false;
-    if (!rows.length && words.length) {
+    var altNoYear = null;
+    if (!rows.length && years.length && (words.length || makeFilter)) {
+      var _sy = years; years = [];
+      altNoYear = D.models.filter(hit);
+      years = _sy;
+    }
+    if (!rows.length && words.length && !(altNoYear && altNoYear.length)) {
       fuzzyOn = true;
       rows = D.models.filter(hit);
       if (!rows.length && makeFilter) {
@@ -1302,6 +1324,16 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1689,"codes":{"3
       rows = kept;
     }
 
+    var qName = words.join(" ").toLowerCase();
+    var nameRank = function (m) {
+      if (!qName) return 0;
+      var me = String(m.model_en || "").toLowerCase(), mm = String(m.model || "").toLowerCase();
+      if (me === qName || mm === qName) return 3;
+      if (me.indexOf(qName) === 0 || mm.indexOf(qName) === 0) return 2;
+      if ((" " + me + " ").indexOf(" " + qName + " ") !== -1) return 2;
+      if (me.indexOf(qName) !== -1 || mm.indexOf(qName) !== -1) return 1;
+      return 0;
+    };
     rows.sort(function (x, y) {
       if (qCodes.length) {
         var xc = String(x.code || "").toUpperCase(), yc = String(y.code || "").toUpperCase();
@@ -1310,6 +1342,8 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1689,"codes":{"3
       }
       var xs = softHit(x), ys = softHit(y);
       if (xs !== ys) return ys - xs;
+      var nx = nameRank(x), ny = nameRank(y);
+      if (nx !== ny) return ny - nx;
       if (fuzzyUsed && (y._fz || 0) !== (x._fz || 0)) return (y._fz || 0) - (x._fz || 0);
       var rx = TRANK[x.tier] == null ? 2 : TRANK[x.tier], ry = TRANK[y.tier] == null ? 2 : TRANK[y.tier];
       if (rx !== ry) return rx - ry;
@@ -1327,8 +1361,8 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1689,"codes":{"3
     shownN = 0;
     grid.innerHTML = "";
     empty.hidden = rows.length > 0;
-    if (!rows.length && years.length && words.length) {
-      var alt = D.models.filter(function (m) {
+    if (!rows.length && years.length && (words.length || makeFilter)) {
+      var alt = (altNoYear && altNoYear.length) ? altNoYear : D.models.filter(function (m) {
         if (tierOnly && m.tier !== "confirmed") return false;
         return words.every(function (w) { return hitHay(m._hay, w); });
       });
