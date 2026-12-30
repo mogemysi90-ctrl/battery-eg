@@ -1075,6 +1075,7 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1684,"codes":{"3
   var countLine = document.getElementById("countLine");
   var empty = document.getElementById("emptyState");
   var EMPTY_DEF = (empty.textContent || "").trim() || "مفيش موديل بالاسم ده — جرّب اسم تاني أو كود بطارية.";
+  var FILTER_EMPTY = "مفيش نتايج بالفلتر ده — جرّب تشيل فلتر أو تغيّر الأمبير.";
   var chipsBox = document.getElementById("makeChips");
   var activeMake = "الكل";
   var tierOnly = false;
@@ -1585,6 +1586,13 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1684,"codes":{"3
     words = cls.words;
     classFam = cls.fam;
     var compactQ = (words.length === 1 && words[0].length >= 3 && /^[a-z0-9]+$/.test(words[0])) ? words[0] : "";
+    var noSearch = false;   // وضع قياس داخلي: نتجاهل نص البحث ونشوف الفلاتر لوحدها
+    function cardAmp(m) {   // الأمبير اللي الكارت بيعرضه كبير — الفلتر بيطابق ده، مش مدى السوق
+      var sp = m.specs || {};
+      var shown = m.egy ? m.egy.range : ((sp && sp.ah) ? sp.ah : String(m.ah_range || "—").split("–")[0]);
+      var v = parseFloat(String(shown == null ? "" : shown).replace(/[^0-9.]/g, ""));
+      return isNaN(v) ? null : v;
+    }
     var hit = function (m) {
       if (tierOnly && m.tier !== "confirmed") return false;
       if (catFilter !== "all" && (m.cat || "pass") !== catFilter) return false;
@@ -1595,39 +1603,31 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1684,"codes":{"3
           return false;
         }
       }
-      if (m.notEg && !makeFilter && activeMake === "الكل") return false;
+      var mf = noSearch ? null : makeFilter;
+      if (m.notEg && !mf && activeMake === "الكل") return false;
       if (activeMake !== "الكل" && m.make !== activeMake) return false;
-      if (makeFilter && [].concat(makeFilter).indexOf(m.make) === -1) return false;
-      if (years.length) {
-        var sp = yearOf(m);
-        if (!sp) return false;
-        for (var i = 0; i < years.length; i++) {
-          if (years[i] < sp[0] || years[i] > sp[1]) return false;
-        }
-      }
-      if (classFam && m._fam !== classFam && m._fam.indexOf(classFam + " ") !== 0) return false;
-      if (genHit && genHit.indexOf(m._i) === -1) return false;
-      if (ampN != null) {
-        var a1 = parseFloat(String(m.specs.ah).replace(/[^0-9.]/g, ""));
-        var okAmp = (a1 === ampN);
-        if (!okAmp && m.ah_range) {
-          var rp = String(m.ah_range).split(/[–-]/);
-          if (rp.length === 2) {
-            var lo = parseFloat(rp[0]), hi = parseFloat(rp[1]);
-            if (!isNaN(lo) && !isNaN(hi) && ampN >= lo && ampN <= hi) okAmp = true;
+      if (mf && [].concat(mf).indexOf(m.make) === -1) return false;
+      if (ampN != null && cardAmp(m) !== ampN) return false;
+      if (!noSearch) {
+        if (years.length) {
+          var sp = yearOf(m);
+          if (!sp) return false;
+          for (var i = 0; i < years.length; i++) {
+            if (years[i] < sp[0] || years[i] > sp[1]) return false;
           }
         }
-        if (!okAmp) return false;
-      }
-      if (catPat) {
-        if (catPat[0] === "__pass__") { if ((m.cat || "pass") !== "pass") return false; }
-        else {
-          var okc = false;
-          for (var ci = 0; ci < catPat.length; ci++) { if (m._hay.indexOf(norm(catPat[ci])) !== -1) { okc = true; break; } }
-          if (!okc) return false;
+        if (classFam && m._fam !== classFam && m._fam.indexOf(classFam + " ") !== 0) return false;
+        if (genHit && genHit.indexOf(m._i) === -1) return false;
+        if (catPat) {
+          if (catPat[0] === "__pass__") { if ((m.cat || "pass") !== "pass") return false; }
+          else {
+            var okc = false;
+            for (var ci = 0; ci < catPat.length; ci++) { if (m._hay.indexOf(norm(catPat[ci])) !== -1) { okc = true; break; } }
+            if (!okc) return false;
+          }
         }
       }
-      if (!words.length) return true;
+      if (noSearch || !words.length) return true;
       var ok;
       if (!fuzzyOn) {
         ok = words.every(function (w) { return hitHay(m._hay, w); });
@@ -1789,8 +1789,8 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1684,"codes":{"3
         if (xm !== ym) return xm ? -1 : 1;
       }
       if (ampN != null) {
-        var xa = (parseFloat(String(x.specs.ah).replace(/[^0-9.]/g, "")) === ampN) ? 1 : 0;
-        var ya = (parseFloat(String(y.specs.ah).replace(/[^0-9.]/g, "")) === ampN) ? 1 : 0;
+        var xa = (cardAmp(x) === ampN) ? 1 : 0;
+        var ya = (cardAmp(y) === ampN) ? 1 : 0;
         if (xa !== ya) return ya - xa;
       }
       var xs = softHit(x), ys = softHit(y);
@@ -1835,6 +1835,13 @@ window.BATTERY_DATA = {"updated":"29 ديسمبر 2026","count":1684,"codes":{"3
         empty.textContent = "الموديل موجود عندنا، بس مش سنة " + ar(years.join("، ")) + ". الأجيال اللي عندنا: " + ys.slice(0, 8).join(" · ") + " — جرّب سنة منهم.";
         empty.hidden = false;
       }
+    }
+    // السبب فلتر مش بحث؟ نشوف الفلاتر لوحدها (من غير نص البحث)
+    if (!rows.length && empty.textContent === EMPTY_DEF) {
+      var filterOnly = false;
+      noSearch = true;
+      try { filterOnly = D.models.some(hit); } finally { noSearch = false; }
+      if (!filterOnly) { empty.textContent = FILTER_EMPTY; empty.hidden = false; }
     }
     clearBtn.hidden = !q.value;
     if (!rows.length) { updateCount(); return; }
