@@ -1227,7 +1227,7 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1683,"codes":{"3
       '<div class="hero-code">' + (m.code === "—" ? '<span class="nocode">مفيش كود مصري معروف</span>' : '<span dir="ltr">' + esc(m.code) + "</span>") +
       (m.code_foreign ? '<div class="tech-badge">كود غير مصري — استرشادي</div>' : "") +
       (!m.code_foreign && m.code_inferred ? '<div class="tech-badge">الكود غير مؤكد</div>' : "") + "</div>" +
-      '<div class="hero-ah"><b dir="ltr">' + (m.egy ? '<bdi dir="ltr">' + esc(m.egy.range) + "</bdi>" : ((s && s.ah) ? s.ah : String(m.ah_range || "—").split("–")[0])) + "</b><span>أمبير</span></div>" +
+      '<div class="hero-ah">' + (function (v) { v = (v == null ? "" : String(v)).trim(); if (v === "" || v === "—" || v === "-") { return '<b class="tsrc" style="font-weight:600">غير مذكور</b>'; } return '<b dir="ltr">' + v + '</b><span>أمبير</span>'; })(m.egy ? esc(m.egy.range) : ((s && s.ah) ? s.ah : String(m.ah_range || "").split("–")[0])) + "</div>" +
       typeBadge(m) +
       "</div>" +
       "</div>" +
