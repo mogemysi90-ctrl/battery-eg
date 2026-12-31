@@ -3017,7 +3017,7 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1684,"codes":{"3
           throw err;
         }
         var d = JSON.parse(txt);
-        if (d && d.error) { var e2 = new Error('relay ' + d.error); e2.status = 502; throw e2; }
+        if (d && d.error) { var e2 = new Error('relay ' + d.error); e2.status = (d.error === 'limit' || d.error === 'busy') ? 429 : (d.error === 'too_large' ? 413 : 502); throw e2; }
         var cand = (d.candidates || [])[0] || {};
         var parts = (cand.content && cand.content.parts) || [];
         var out = '';
@@ -3072,7 +3072,8 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1684,"codes":{"3
           handle(ans);
         }).catch(function (err) {
           var s = err && err.status;
-          if (s === 429) fail('الخدمة مشغولة دلوقتي (حد الاستخدام). جرّب بعد شوية، أو اكتب اسم العربية تحت.');
+          if (s === 413) fail('الصورة كبيرة أوي. جرّب صورة أصغر، أو اكتب اسم العربية تحت.');
+          else if (s === 429) fail('الخدمة مشغولة دلوقتي (حد الاستخدام). جرّب بعد شوية، أو اكتب اسم العربية تحت.');
           else if (s === 400 || s === 403) fail('الخدمة رافضة المفتاح. اكتب اسم العربية تحت لحد ما نراجع إعدادات المفتاح.');
           else fail('الخدمة مش راضية ترد. اتأكد من النت وجرّب تاني، أو اكتب اسم العربية تحت.');
         });
