@@ -2423,6 +2423,24 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1684,"codes":{"3
       return '<span class="stat"><b>' + it[0] + "</b><span>" + it[1] + "</span></span>";
     }).join("");
   }
+  /* v46: قايمة نوع البطارية من الداتا نفسها — الخيار يظهر بس لو فيه موديل بالنوع ده */
+  (function () {
+    var sel = document.getElementById("typeSelect");
+    if (!sel) return;
+    var ORDER = ["عادي", "EFB", "AGM", "ليثيوم"];
+    var have = {}, anyNoType = false;
+    (D.models || []).forEach(function (m) {
+      var t = m.type || "";
+      if (!t) { anyNoType = true; return; }
+      String(t).split("/").forEach(function (p) { p = p.trim(); if (p) have[p] = 1; });
+    });
+    var cur = sel.value, opts = ['<option value="all">الكل</option>'];
+    ORDER.forEach(function (t) { if (have[t]) opts.push('<option value="' + t + '">' + t + "</option>"); });
+    if (anyNoType) opts.push('<option value="غير مذكور">غير مذكور</option>');
+    sel.innerHTML = opts.join("");
+    sel.value = (cur && sel.querySelector('option[value="' + cur + '"]')) ? cur : "all";
+  })();
+
   var upd = document.getElementById("updated");
   if (upd && upd.textContent) upd.textContent = ar(upd.textContent);
   var meta = document.getElementById("metaLine");
