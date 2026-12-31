@@ -702,7 +702,13 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
   .cam-status{font-size:.9rem}
 }
 
+
+/* v50: مؤشر تركيز واضح للكيبورد (كان ١٢٪ شفافية بس) */
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,
+input:focus-visible,textarea:focus-visible{outline:2px solid var(--brand-2) !important;outline-offset:2px !important}
+.search-input:focus-visible{box-shadow:0 0 0 3px rgba(27,86,127,.38)}
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://mogemysi90-ctrl.github.io/battery-eg/#website","url":"https://mogemysi90-ctrl.github.io/battery-eg/","name":"بطارية عربيتك","alternateName":"بطارية عربيتك — دليل مقاسات بطاريات العربيات في مصر","inLanguage":"ar","description":"دليل مقاسات بطاريات العربيات في مصر: ١٦٨٤ موديل، ٩٨ ماركة، ٤٤ كود بطارية — السعة والأمبير والمقاس والقطب ونوع البطارية، مع مصدر لكل رقم."}</script>
 </head>
 <body>
 
@@ -740,7 +746,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
       <button id="camBtn" class="cam-btn" type="button" aria-label="صور العربية واعرف بطاريتها" title="صور العربية">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.2-1.8h6.2L15.8 6h2.7A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><circle cx="12" cy="12.4" r="3.4"/></svg>
       </button>
-      <input id="camFile" type="file" accept="image/*" capture="environment" hidden>
+      <input id="camFile" type="file" accept="image/*" capture="environment" aria-label="اختار صورة العربية" hidden>
       <button id="filterToggle" class="filter-toggle" type="button" aria-expanded="false" aria-controls="filtersBox">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
         <span class="filter-count" id="filterCount" aria-label="عدد الفلاتر النشطة" hidden></span>فلترة
@@ -2632,7 +2638,7 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1684,"codes":{"3
     <img class="cam-shot" id="camPreview" alt="الصورة اللي صورتها">
     <div class="cam-side">
       <div class="cam-bar"><i id="camBar"></i></div>
-      <p class="cam-status" id="camStatus">بجهّز الصورة…</p>
+      <p class="cam-status" id="camStatus" role="status" aria-live="polite">بجهّز الصورة…</p>
       <p class="cam-read" id="camRead" hidden></p>
       <div class="cam-chips" id="camChips" hidden></div>
       <div class="cam-manual" id="camManual" hidden>
