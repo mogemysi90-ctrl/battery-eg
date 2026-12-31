@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>بطارية عربيتك — دليل مقاسات بطاريات العربيات في مصر</title>
 <meta name="description" content="اكتب موديل عربيتك واعرف مقاس بطاريتها في السوق المصري: السعة، الأمبير، المقاس، اتجاه القطب، نوع البطارية (عادي / EFB / AGM / ليثيوم)، وبدائل تركب من ماركات متوفرة.">
@@ -649,6 +650,50 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important;animation-duration:.01ms !important}}
 .hero-code .derived-tag{display:block;margin-top:3px;font-family:var(--font);font-size:.62rem;font-weight:600;
   color:var(--guide);background:transparent;border:0;padding:0;letter-spacing:0}
+/* v43: زرار الكاميرا + لوحة قراءة الصورة */
+.cam-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;
+  padding:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);
+  color:var(--brand);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cam-btn svg{width:22px;height:22px}
+.cam-btn:hover{background:#f7f9fc}
+.cam-btn:active{background:var(--brand-soft)}
+.cam-btn:disabled{opacity:.5;cursor:default}
+.cam-btn[hidden]{display:none}
+.cam-panel{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);
+  border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(16,28,43,.16);
+  border-radius:16px 16px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));
+  max-height:78vh;overflow:auto}
+.cam-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.cam-head strong{font-size:.95rem;color:var(--ink)}
+.cam-x{border:0;background:transparent;font-size:1.1rem;line-height:1;color:var(--ink-3);cursor:pointer;padding:6px}
+.cam-body{display:flex;gap:10px;align-items:flex-start}
+.cam-shot{width:84px;height:84px;flex:none;border-radius:10px;object-fit:cover;background:var(--line-2);border:1px solid var(--line)}
+.cam-side{flex:1;min-width:0}
+.cam-bar{height:6px;border-radius:99px;background:var(--line-2);overflow:hidden;margin:2px 0 8px}
+.cam-bar i{display:block;height:100%;width:0;background:var(--brand-2);transition:width .25s}
+.cam-status{margin:0;font-size:.86rem;line-height:1.55;color:var(--ink-2)}
+.cam-read{margin:6px 0 0;font-size:.9rem;color:var(--ink);word-break:break-word}
+.cam-read b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.02em}
+.cam-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cam-chip{font:inherit;font-size:.85rem;font-weight:600;color:var(--brand);background:#fff;
+  border:1px solid #cfe0ef;border-radius:99px;padding:7px 14px;cursor:pointer}
+.cam-chip:active{background:var(--brand-soft)}
+.cam-manual{margin-top:10px}
+.cam-manual label{display:block;font-size:.78rem;color:var(--ink-3);margin-bottom:6px}
+.cam-row{display:flex;gap:8px}
+.cam-row input{flex:1;min-width:0;height:42px;font:inherit;font-size:.95rem;color:var(--ink);
+  background:#fbfcfd;border:1px solid var(--line);border-radius:10px;padding:0 12px;outline:none}
+.cam-row input:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(27,86,127,.12)}
+.cam-go{height:42px;padding:0 16px;font:inherit;font-size:.9rem;font-weight:600;color:#fff;
+  background:var(--brand-2);border:0;border-radius:10px;cursor:pointer}
+.cam-toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:70;
+  background:#0e2740;color:#fff;border-radius:12px;padding:10px 14px;font-size:.88rem;line-height:1.5;
+  box-shadow:0 6px 24px rgba(16,28,43,.28);display:flex;gap:10px;align-items:center;justify-content:space-between}
+.cam-toast b{font-family:ui-monospace,Menlo,monospace}
+.cam-toast button{font:inherit;font-size:.82rem;color:#ffd166;background:transparent;border:0;cursor:pointer;padding:4px}
+.cam-toast[hidden]{display:none}
+@media (max-width:520px){.cam-btn{height:46px;width:46px}}
+
 </style>
 </head>
 <body>
@@ -684,6 +729,10 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
                placeholder="كورولا، صني، NS60L" aria-label="بحث بالماركة أو الموديل أو كود البطارية">
         <button id="clearBtn" type="button" class="ghost" hidden>مسح</button>
       </div>
+      <button id="camBtn" class="cam-btn" type="button" aria-label="صور العربية واعرف بطاريتها" title="صور العربية">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.2-1.8h6.2L15.8 6h2.7A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><circle cx="12" cy="12.4" r="3.4"/></svg>
+      </button>
+      <input id="camFile" type="file" accept="image/*" capture="environment" hidden>
       <button id="filterToggle" class="filter-toggle" type="button" aria-expanded="false" aria-controls="filtersBox">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
         <span class="filter-count" id="filterCount" aria-label="عدد الفلاتر النشطة" hidden></span>فلترة
@@ -2538,5 +2587,611 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1684,"codes":{"3
   }
 })();
 </script>
+
+<div class="cam-panel" id="camPanel" hidden role="dialog" aria-modal="false" aria-labelledby="camTitle">
+  <div class="cam-head">
+    <strong id="camTitle">بقرأ الصورة…</strong>
+    <button class="cam-x" id="camClose" type="button" aria-label="قفل">✕</button>
+  </div>
+  <div class="cam-body">
+    <img class="cam-shot" id="camPreview" alt="الصورة اللي صورتها">
+    <div class="cam-side">
+      <div class="cam-bar"><i id="camBar"></i></div>
+      <p class="cam-status" id="camStatus">بجهّز الصورة…</p>
+      <p class="cam-read" id="camRead" hidden></p>
+      <div class="cam-chips" id="camChips" hidden></div>
+      <div class="cam-manual" id="camManual" hidden>
+        <label for="camText">اللي شوفته — عدّله لو غلط</label>
+        <div class="cam-row">
+          <input id="camText" type="text" dir="auto" autocomplete="off" spellcheck="false">
+          <button class="cam-go" id="camGo" type="button">دوّر</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* v43: صوّر العربية → الماركة والموديل → كارت البطارية.
+   الصورة بتتصغّر في الموبايل وبتتبعت لموديل رؤية من جوجل (Gemini) أول ما تدوس على الزرار بس.
+   مفيش أي مكتبة أو ملف بيتحمّل غير لما تدوس. */
+(function () {
+  var KEY = '';
+  var RELAY = 'https://script.google.com/macros/s/AKfycbxRoeKatFiiw7rdd98Z9kSJaUm3xLGySiUxmG5E8xtIUlu5r30jSYopJn_QMui2JQ3X/exec';
+  var MODEL = 'gemini-3.1-flash-lite';
+  var EP = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent';
+
+  var btn = document.getElementById('camBtn');
+  var input = document.getElementById('camFile');
+  var panel = document.getElementById('camPanel');
+  var qEl = document.getElementById('q');
+  if (!btn || !input || !panel || !qEl) return;
+
+  var titleEl = document.getElementById('camTitle');
+  var statusEl = document.getElementById('camStatus');
+  var barEl = document.getElementById('camBar');
+  var prevEl = document.getElementById('camPreview');
+  var readEl = document.getElementById('camRead');
+  var chipsEl = document.getElementById('camChips');
+  var manualEl = document.getElementById('camManual');
+  var textEl = document.getElementById('camText');
+  var goEl = document.getElementById('camGo');
+  var closeEl = document.getElementById('camClose');
+
+  var busy = false, lastUrl = '', toast = null;
+
+  /* ---------- أدوات ---------- */
+  function setStatus(t) { if (statusEl) statusEl.textContent = t; }
+  function setBar(p) { if (barEl) barEl.style.width = Math.round(Math.max(0, Math.min(1, p)) * 100) + '%'; }
+  function setTitle(t) { if (titleEl) titleEl.textContent = t; }
+  function showPanel() { panel.hidden = false; }
+  function closePanel() { panel.hidden = true; }
+  function manual(on, text) {
+    if (manualEl) manualEl.hidden = !on;
+    if (on && text != null && textEl) textEl.value = text;
+  }
+  function chips(list) {
+    if (!chipsEl) return;
+    chipsEl.innerHTML = '';
+    chipsEl.hidden = !list.length;
+    for (var i = 0; i < list.length; i++) {
+      (function (it) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cam-chip';
+        b.textContent = it.label;
+        b.addEventListener('click', function () { openQuery(it.query, it.label); });
+        chipsEl.appendChild(b);
+      })(list[i]);
+    }
+  }
+
+  /* ---------- توحيد النص ---------- */
+  function norm(s) {
+    return (s || '').toString()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/ؤ/g, 'و')
+      .replace(/ئ/g, 'ي')
+      .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+      .toLowerCase()
+      .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ')
+      .trim();
+  }
+  function clean(s) {
+    s = String(s == null ? '' : s).trim();
+    if (/^(none|n\/a|na|null|unknown|غير معروف|لا شئ|لا شيء|—|-|\.)$/i.test(s)) return '';
+    return s;
+  }
+  function lev(a, b) {
+    if (a === b) return 0;
+    var la = a.length, lb = b.length, i, j, prev = [], cur = [];
+    if (!la) return lb;
+    if (!lb) return la;
+    for (j = 0; j <= lb; j++) prev[j] = j;
+    for (i = 1; i <= la; i++) {
+      cur[0] = i;
+      for (j = 1; j <= lb; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      prev = cur.slice();
+    }
+    return prev[lb];
+  }
+  function sim(a, b) {
+    if (!a || !b) return 0;
+    if (a === b) return 1;
+    return Math.max(0, 1 - lev(a, b) / Math.max(a.length, b.length));
+  }
+  function toks(s) { var n = norm(s); return n ? n.split(' ') : []; }
+  function tokMatch(a, b) {
+    if (a === b) return 1;
+    if (a.length >= 3 && b.length >= 3 && (a.indexOf(b) > -1 || b.indexOf(a) > -1)) return 0.9;
+    var s = sim(a, b);
+    return s >= 0.8 ? s : 0;
+  }
+  /* سنين الموديل: site = اللي الموقع بيستخدمه في الفلترة، ext = بيفتح «غير مذكور» لآخر سنة */
+  function spans(m) {
+    var y = (m && m.years) || '';
+    var n = y.match(/\d{4}/g);
+    if (!n) return null;
+    var open = /الآن|now|غير مذكور|مش معروف|unknown/i.test(y);
+    var a = parseInt(n[0], 10);
+    var b = (open || n.length < 2) ? a : parseInt(n[n.length - 1], 10);
+    return { site: [a, b], ext: [a, open ? 2026 : b] };
+  }
+
+  /* ---------- أسماء الماركات زي ما الموقع بيعرفها ---------- */
+  var MAKE_MAP = {"proton":"بروتون","speranza":"سبرانزا","chery":"شيري","tesla":"تسلا","byd":"بي واي دي","cupra":"كوبرا","isuzu":"إيسوزو","changan":"تشانجان","gmc":"جي إم سي","daihatsu":"ديهاتسو","nasr":"نصر","bmw":"بي إم دبليو","mercedes":"مرسيدس","benz":"مرسيدس","toyota":"تويوتا","hyundai":"هيونداي","nissan":"نيسان","kia":"كيا","chevrolet":"شيفروليه","vw":"فولكس فاجن","volkswagen":"فولكس فاجن","skoda":"سكودا","seat":"سيات","fiat":["فيات","نصر"],"peugeot":"بيجو","renault":"رينو","honda":"هوندا","ford":"فورد","opel":"أوبل","suzuki":"سوزوكي","mitsubishi":"ميتسوبيشي","citroen":"ستروين","lada":"لادا","volvo":"فولفو","scania":"سكانيا","man":"مان","iveco":"إيفيكو","renault trucks":"رينو تراكس","renault trucks premium":"رينو تراكس"};
+
+  var AR2EN = null;
+  function ar2en() {
+    if (AR2EN) return AR2EN;
+    AR2EN = {};
+    for (var k in MAKE_MAP) {
+      var v = MAKE_MAP[k];
+      var arr = Object.prototype.toString.call(v) === '[object Array]' ? v : [v];
+      for (var i = 0; i < arr.length; i++) {
+        var a = norm(arr[i]);
+        if (!a) continue;
+        if (!AR2EN[a]) AR2EN[a] = [];
+        AR2EN[a].push(norm(k));
+      }
+    }
+    return AR2EN;
+  }
+
+  /* ---------- فهرس بيانات الموقع ---------- */
+  var IDX = null;
+  function buildIdx() {
+    if (IDX) return IDX;
+    var M = (window.BATTERY_DATA && window.BATTERY_DATA.models) || [];
+    var map = ar2en();
+    IDX = [];
+    for (var i = 0; i < M.length; i++) {
+      var m = M[i];
+      var names = [m.model_en || '', m.model || ''];
+      var al = m.nameAliases || [];
+      for (var a = 0; a < al.length; a++) names.push(al[a]);
+      var ns = [];
+      for (var k = 0; k < names.length; k++) {
+        var v = norm(names[k]);
+        if (v && ns.indexOf(v) < 0) ns.push(v);
+      }
+      var keys = [];
+      var en = norm(m.make_en || '');
+      if (en) keys.push(en);
+      var ar = norm(m.make || '');
+      if (ar) {
+        keys.push(ar);
+        if (map[ar]) for (var q = 0; q < map[ar].length; q++) if (keys.indexOf(map[ar][q]) < 0) keys.push(map[ar][q]);
+      }
+      IDX.push({
+        i: i, m: m,
+        keys: keys,
+        names: ns,
+        sp: spans(m),
+        base: norm(String(m.model_en || m.model || '').replace(/\([^)]*\)/g, ''))
+      });
+    }
+    return IDX;
+  }
+
+  /* تشابه الاسم: كلمات الإجابة لازم تغطي كلمات الموديل — «كورولا» مش «كورولا كروس» */
+  function nameScore(names, md) {
+    if (!md) return 0;
+    var A = toks(md), best = 0;
+    for (var i = 0; i < names.length; i++) {
+      var n = names[i];
+      if (!n) continue;
+      if (n === md) return 1;
+      var B = toks(n);
+      if (!B.length || !A.length) continue;
+      var matched = 0;
+      for (var b = 0; b < B.length; b++) {
+        var m = 0;
+        for (var a = 0; a < A.length; a++) m = Math.max(m, tokMatch(A[a], B[b]));
+        matched += m;
+      }
+      var p = matched / B.length, r = matched / A.length;
+      var f = (p + r) ? (2 * p * r) / (p + r) : 0;
+      if (f > best) best = f;
+    }
+    return best;
+  }
+
+  function score(e, ans) {
+    var makeOk = true, s = 0, i;
+    if (ans.makeN) {
+      makeOk = false;
+      for (i = 0; i < e.keys.length; i++) if (e.keys[i] === ans.makeN) { makeOk = true; break; }
+      if (!makeOk) {
+        var best = 0;
+        for (i = 0; i < e.keys.length; i++) best = Math.max(best, sim(e.keys[i], ans.makeN));
+        if (best >= 0.86) makeOk = true;
+      }
+      if (makeOk) s += 3;
+    }
+    var ns = nameScore(e.names, ans.modelN);
+    if (ns < 0.78) return null;
+    s += ns * 10;
+    if (ans.genN && ans.genN.length >= 2) {
+      for (i = 0; i < e.names.length; i++) {
+        if (e.names[i] === ans.genN || (' ' + e.names[i] + ' ').indexOf(' ' + ans.genN + ' ') > -1) { s += 2.5; break; }
+      }
+    }
+    if (ans.range && e.sp) {
+      var a1 = Math.max(ans.range[0], e.sp.ext[0]), a2 = Math.min(ans.range[1], e.sp.ext[1]);
+      if (a2 >= a1) s += 0.6 + Math.min(0.6, (a2 - a1 + 1) / 6);
+    }
+    return { s: s, ns: ns, makeOk: makeOk };
+  }
+
+  function byScore(a, b) {
+    if (b.sc !== a.sc) return b.sc - a.sc;
+    var ae = a.e.sp ? a.e.sp.ext[1] : -1, be = b.e.sp ? b.e.sp.ext[1] : -1;
+    if (be !== ae) return be - ae;
+    var as = a.e.sp ? a.e.sp.ext[0] : -1, bs = b.e.sp ? b.e.sp.ext[0] : -1;
+    return bs - as;
+  }
+
+  function resolveAll(ans) {
+    var idx = buildIdx(), strict = [], loose = [], i, r;
+    for (i = 0; i < idx.length; i++) {
+      r = score(idx[i], ans);
+      if (!r) continue;
+      (r.makeOk ? strict : loose).push({ e: idx[i], sc: r.s, ns: r.ns, makeOk: r.makeOk });
+    }
+    var list = strict.length ? strict : loose;
+    list.sort(byScore);
+    var seen = {}, keep = [];
+    for (i = 0; i < list.length; i++) {
+      var key = list[i].e.base || ('#' + list[i].e.i);
+      if (seen[key]) continue;
+      seen[key] = 1;
+      keep.push(list[i]);
+    }
+    return { list: keep, makeOk: strict.length > 0 };
+  }
+
+  function queryFor(hit, ans) {
+    var m = hit.e.m;
+    var name = String(m.model_en || '').replace(/\([^)]*\)/g, '').trim() || String(m.model || '');
+    var q = name;
+    if (hit.e.sp) {
+      var y = hit.e.sp.site[1];
+      if (ans.range) {
+        var a1 = Math.max(ans.range[0], hit.e.sp.site[0]), a2 = Math.min(ans.range[1], hit.e.sp.site[1]);
+        if (a2 >= a1) y = a2;
+      }
+      q += ' ' + y;
+    }
+    return q;
+  }
+
+  /* ---------- فتح النتيجة ---------- */
+  function openQuery(q, label) {
+    if (!q) return;
+    qEl.value = q;
+    try { qEl.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+    closePanel();
+    showToast(label || q);
+    try {
+      var grid = document.getElementById('grid');
+      if (grid) {
+        var y = grid.getBoundingClientRect().top + (window.pageYOffset || 0) - 90;
+        if (y > 0) window.scrollTo(0, y);
+      }
+    } catch (e) {}
+  }
+
+  function openedRight(names) {
+    var cards = document.querySelectorAll('#grid article.card');
+    if (!cards.length) return false;
+    var n = Math.min(6, cards.length);
+    for (var i = 0; i < n; i++) {
+      var t = norm(cards[i].textContent || '');
+      for (var j = 0; j < names.length; j++) {
+        if (names[j] && names[j].length >= 3 && t.indexOf(names[j]) > -1) return true;
+      }
+    }
+    return false;
+  }
+
+  function showToast(label) {
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'cam-toast';
+      toast.setAttribute('role', 'status');
+      document.body.appendChild(toast);
+    }
+    toast.innerHTML = '';
+    var span = document.createElement('span');
+    span.innerHTML = 'اللي فهمته: <b></b> — النتائج تحت';
+    span.querySelector('b').textContent = label;
+    var again = document.createElement('button');
+    again.type = 'button';
+    again.textContent = 'مش هي؟';
+    again.addEventListener('click', function () { hideToast(); showPanel(); });
+    toast.appendChild(span);
+    toast.appendChild(again);
+    toast.hidden = false;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(hideToast, 9000);
+  }
+  function hideToast() { if (toast) toast.hidden = true; }
+
+  /* ---------- تصغير الصورة قبل الإرسال ---------- */
+  function shrink(img, cb) {
+    var max = 1280;
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    var r = Math.min(1, max / Math.max(w, h));
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * r));
+    c.height = Math.max(1, Math.round(h * r));
+    var x = c.getContext('2d');
+    try { x.imageSmoothingQuality = 'high'; } catch (e) {}
+    x.drawImage(img, 0, 0, c.width, c.height);
+    var out = '';
+    try { out = c.toDataURL('image/jpeg', 0.82); } catch (e) { out = ''; }
+    cb(out);
+  }
+
+  /* ---------- السؤال ---------- */
+  var PROMPT = "This photo was taken by someone in Egypt who wants the battery size for the car in it.\nIdentify the car from what is visible: body shape, grille, headlights, badge, nameplate text.\nRules:\n- make: manufacturer in English, e.g. Toyota.\n- model: model name in English as sold in Egypt, e.g. Corolla, Sunny, Elantra. No generation code here.\n- generation: the body/generation code if you know it, e.g. E210, N17, CN7. Else empty.\n- years: the production years of that generation as \"YYYY-YYYY\" (or \"YYYY\" if one year, \"\" if unknown).\n- seen: any text you can actually read on the car. Else empty.\n- confidence: \"high\" only when you are sure of BOTH make and model; \"medium\" when fairly sure; \"low\" when guessing or when the photo does not clearly show a car.\n- alternatives: up to 2 other cars it could be if you are not certain (make + model each). Empty list when you are sure.\nNever guess a model you cannot see. A wrong car is worse than \"not sure\".\nAnswer with JSON only.";
+
+  var SCHEMA = {"type": "object", "properties": {"make": {"type": "string"}, "model": {"type": "string"}, "generation": {"type": "string"}, "years": {"type": "string"}, "seen": {"type": "string"}, "confidence": {"type": "string", "enum": ["high", "medium", "low"]}, "alternatives": {"type": "array", "items": {"type": "object", "properties": {"make": {"type": "string"}, "model": {"type": "string"}}, "required": ["make", "model"]}}}, "required": ["make", "model", "confidence"]};
+
+  function askOnce(dataUrl) {
+    var b64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+    var url, headers, payload;
+    if (RELAY) {
+      /* المفتاح مش في الصفحة: بنبعت الصورة للواسطة وهي اللي بتكلم جوجل */
+      url = RELAY;
+      headers = { 'Content-Type': 'text/plain;charset=utf-8' };
+      payload = JSON.stringify({ image: b64, mime: 'image/jpeg' });
+    } else {
+      url = EP;
+      headers = { 'Content-Type': 'application/json', 'x-goog-api-key': KEY };
+      payload = JSON.stringify({
+        contents: [{ role: 'user', parts: [
+          { text: PROMPT },
+          { inline_data: { mime_type: 'image/jpeg', data: b64 } }
+        ] }],
+        generationConfig: {
+          temperature: 0,
+          maxOutputTokens: 400,
+          responseMimeType: 'application/json',
+          responseSchema: SCHEMA
+        }
+      });
+    }
+    return fetch(url, { method: 'POST', headers: headers, body: payload, redirect: 'follow' }).then(function (r) {
+      return r.text().then(function (txt) {
+        if (!r.ok) {
+          var err = new Error('http ' + r.status);
+          err.status = r.status;
+          throw err;
+        }
+        var d = JSON.parse(txt);
+        if (d && d.error) { var e2 = new Error('relay ' + d.error); e2.status = 502; throw e2; }
+        var cand = (d.candidates || [])[0] || {};
+        var parts = (cand.content && cand.content.parts) || [];
+        var out = '';
+        for (var i = 0; i < parts.length; i++) if (parts[i].text) out += parts[i].text;
+        out = out.replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '').trim();
+        try { return JSON.parse(out); }
+        catch (e) {
+          var mm = out.match(/\{[\s\S]*\}/);
+          if (mm) return JSON.parse(mm[0]);
+          throw new Error('bad json');
+        }
+      });
+    });
+  }
+
+  function ask(dataUrl) {
+    return askOnce(dataUrl).catch(function (err) {
+      var s = err && err.status;
+      if (s && s < 500) throw err;           /* 400/403/429 مش هتتحسن بإعادة */
+      return new Promise(function (res) { setTimeout(res, 800); })
+        .then(function () { return askOnce(dataUrl); });
+    });
+  }
+
+  /* ---------- المسار الكامل ---------- */
+  function run(file) {
+    if (busy || !file) return;
+    busy = true;
+    btn.disabled = true;
+    hideToast();
+    showPanel();
+    chips([]);
+    manual(false);
+    if (readEl) { readEl.hidden = true; readEl.textContent = ''; }
+    setTitle('بقرأ الصورة…');
+    setStatus('بجهّز الصورة…');
+    setBar(0.08);
+
+    if (lastUrl) { try { URL.revokeObjectURL(lastUrl); } catch (e) {} }
+    lastUrl = URL.createObjectURL(file);
+    prevEl.src = lastUrl;
+
+    var img = new Image();
+    img.onload = function () {
+      setBar(0.2);
+      shrink(img, function (dataUrl) {
+        if (!dataUrl) { fail('الصورة مش راضية تتقرأ. جرّب صورة تانية أو اكتب الاسم تحت.'); return; }
+        setStatus('ببعت الصورة…');
+        setBar(0.4);
+        ask(dataUrl).then(function (ans) {
+          setBar(0.85);
+          handle(ans);
+        }).catch(function (err) {
+          var s = err && err.status;
+          if (s === 429) fail('الخدمة مشغولة دلوقتي (حد الاستخدام). جرّب بعد شوية، أو اكتب اسم العربية تحت.');
+          else if (s === 400 || s === 403) fail('الخدمة رافضة المفتاح. اكتب اسم العربية تحت لحد ما نراجع إعدادات المفتاح.');
+          else fail('الخدمة مش راضية ترد. اتأكد من النت وجرّب تاني، أو اكتب اسم العربية تحت.');
+        });
+      });
+    };
+    img.onerror = function () { fail('الصورة مش راضية تفتح. جرّب صورة تانية.'); };
+    img.src = lastUrl;
+  }
+
+  function fail(msg) {
+    setBar(1);
+    setTitle('محتاج تأكيد');
+    setStatus(msg);
+    manual(true, '');
+    chips([]);
+    finish();
+  }
+
+  function handle(ans) {
+    setBar(1);
+    var make = clean(ans.make);
+    var model = clean(ans.model);
+    var gen = clean(ans.generation);
+    var seen = clean(ans.seen);
+    var conf = String(ans.confidence || 'low').toLowerCase();
+    var range = null;
+    var ym = String(ans.years || '').match(/\d{4}/g);
+    if (ym) range = ym.length > 1 ? [parseInt(ym[0], 10), parseInt(ym[ym.length - 1], 10)] : [parseInt(ym[0], 10), parseInt(ym[0], 10)];
+
+    var said = [make, model, gen].filter(Boolean).join(' ');
+    var a = {
+      makeN: norm(make),
+      modelN: norm(model),
+      genN: norm(gen),
+      range: range
+    };
+
+    if (readEl) {
+      readEl.hidden = !said && !seen;
+      readEl.innerHTML = '';
+      if (said || seen) {
+        readEl.appendChild(document.createTextNode('اللي شوفته: '));
+        var b = document.createElement('b');
+        b.textContent = said || seen;
+        readEl.appendChild(b);
+        if (seen && said && norm(seen) !== norm(said)) {
+          readEl.appendChild(document.createTextNode(' · مكتوب: ' + seen));
+        }
+      }
+    }
+
+    if (!a.modelN) {
+      setTitle('مش شايف عربية');
+      setStatus('مقدرتش أتأكد إن فيه عربية في الصورة. جرّب صورة أوضح، أو اكتب اسم العربية تحت:');
+      chips([]);
+      manual(true, '');
+      finish();
+      return;
+    }
+
+    var res = resolveAll(a);
+    var hits = res.list;
+    var opts = [], used = {};
+    function addOpt(hit) {
+      var mm = hit.e.m;
+      var label = (mm.make || '') + ' ' + (mm.model || '') + (hit.e.sp ? ' (' + hit.e.sp.site[0] + '–' + hit.e.sp.site[1] + ')' : '');
+      if (used[label] || opts.length >= 4) return;
+      used[label] = 1;
+      opts.push({ label: label, query: queryFor(hit, a) });
+    }
+    for (var i = 0; i < hits.length && opts.length < 3; i++) addOpt(hits[i]);
+
+    /* اقتراحات تانية من الموديل لو أول تخمين طلع مش موجود */
+    var alts = ans.alternatives;
+    if (alts && alts.length) {
+      for (var k = 0; k < alts.length && opts.length < 4; k++) {
+        var am = clean(alts[k] && alts[k].make), ad = clean(alts[k] && alts[k].model);
+        if (!ad) continue;
+        var ar = resolveAll({ makeN: norm(am), modelN: norm(ad), genN: '', range: range });
+        if (ar.list.length) addOpt(ar.list[0]);
+      }
+    }
+
+    if (conf === 'low') {
+      setTitle('مش متأكد');
+      setStatus(said
+        ? 'مش متأكد من العربية دي. دوس على اللي صح، أو اكتب الاسم اللي انت عارفه:'
+        : 'مش عارف أطلع اسم العربية من الصورة. اكتب اللي انت عارفه:');
+      chips(opts);
+      manual(true, said);
+      finish();
+      return;
+    }
+
+    if (!hits.length) {
+      setTitle('محتاج تأكيد');
+      setStatus('فهمت «' + (said || seen || '—') + '» بس مش لاقيها في الدليل. عدّل الاسم أو دوّر بنفسك:');
+      chips(opts);
+      manual(true, said || seen);
+      finish();
+      return;
+    }
+
+    /* نتأكد إن اللي اخترناه هو اللي بيفتح فعلاً */
+    var top = hits[0];
+    var sure = res.makeOk || (hits.length === 1 && top.ns >= 0.95);
+    if (sure && hits.length > 1 && (hits[0].sc - hits[1].sc) < 1.5) sure = false;
+
+    if (sure) {
+      var q = queryFor(top, a);
+      qEl.value = q;
+      try { qEl.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+      if (openedRight(top.e.names)) {
+        /* نسيب اللوحة جاهزة لو دوس «مش هي؟» بعد ما النتيجة تفتح */
+        setTitle('اللي فهمته');
+        setStatus('لو مش هي، دوس على اللي صح أو عدّل الاسم تحت:');
+        chips(opts);
+        manual(true, said);
+        openQuery(q, (top.e.m.make || '') + ' ' + (top.e.m.model || ''));
+        finish();
+        return;
+      }
+      qEl.value = '';
+      try { qEl.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+    }
+
+    setTitle('محتاج تأكيد');
+    setStatus('فهمت «' + said + '» — دوس على اللي صح، أو عدّل الاسم:');
+    chips(opts);
+    manual(true, said);
+    finish();
+  }
+
+  function finish() {
+    busy = false;
+    btn.disabled = false;
+  }
+
+  /* ---------- الأحداث ---------- */
+  btn.addEventListener('click', function () {
+    if (busy) return;
+    hideToast();
+    input.value = '';
+    input.click();
+  });
+  input.addEventListener('change', function () {
+    var f = input.files && input.files[0];
+    if (f) run(f);
+  });
+  if (closeEl) closeEl.addEventListener('click', function () { closePanel(); if (busy) finish(); });
+  if (goEl) goEl.addEventListener('click', function () {
+    var v = String((textEl && textEl.value) || '').trim();
+    if (!v) { try { textEl.focus(); } catch (e) {} return; }
+    openQuery(v, v);
+  });
+  if (textEl) textEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); if (goEl) goEl.click(); }
+  });
+})();
+</script>
+
 </body>
 </html>
