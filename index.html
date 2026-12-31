@@ -692,7 +692,15 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
 .cam-toast b{font-family:ui-monospace,Menlo,monospace}
 .cam-toast button{font:inherit;font-size:.82rem;color:#ffd166;background:transparent;border:0;cursor:pointer;padding:4px}
 .cam-toast[hidden]{display:none}
-@media (max-width:520px){.cam-btn{height:46px;width:46px}}
+@media (max-width:520px){
+  .cam-btn{height:46px;width:46px}
+  .cam-body{display:block}
+  .cam-shot{float:right;width:64px;height:64px;margin:0 0 6px 10px}
+  .cam-manual,.cam-chips{clear:both}
+  .cam-row input{font-size:16px;height:44px}
+  .cam-go{height:44px;padding:0 18px}
+  .cam-status{font-size:.9rem}
+}
 
 </style>
 </head>
@@ -2642,7 +2650,7 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1684,"codes":{"3
 
   /* ---------- أدوات ---------- */
   function setStatus(t) { if (statusEl) statusEl.textContent = t; }
-  function setBar(p) { if (barEl) barEl.style.width = Math.round(Math.max(0, Math.min(1, p)) * 100) + '%'; }
+  function setBar(p) { if (barEl) { barEl.parentNode.hidden = false; barEl.style.width = Math.round(Math.max(0, Math.min(1, p)) * 100) + '%'; } }
   function setTitle(t) { if (titleEl) titleEl.textContent = t; }
   function showPanel() { panel.hidden = false; }
   function closePanel() { panel.hidden = true; }
@@ -3168,6 +3176,7 @@ window.BATTERY_DATA = {"updated":"30 ديسمبر 2026","count":1684,"codes":{"3
   function finish() {
     busy = false;
     btn.disabled = false;
+    if (barEl) barEl.parentNode.hidden = true;   /* الشريط يختفي لما الشغل يخلص */
   }
 
   /* ---------- الأحداث ---------- */
